@@ -8,6 +8,7 @@ import com.example.nutridial.domain.model.Product
 import java.math.BigDecimal
 import java.time.Instant
 import java.time.ZoneOffset
+import kotlinx.serialization.json.contentOrNull
 
 /** Values the product itself declares. Anything else, notably "estimate", is not label data. */
 private val DeclaredSources = setOf("packaging", "manufacturer")
@@ -26,8 +27,13 @@ fun ProductDto.toDomain(scannedBarcode: String): Product {
         name = nameIndonesian.orNullIfBlank() ?: name.orNullIfBlank(),
         brand = brands.orNullIfBlank(),
         servingSize = servingSize.orNullIfBlank(),
+        servingGrams = servingQuantity?.contentOrNull?.toDoubleOrNull()
+            ?.takeIf { it > 0 && servingQuantityUnit == "g" },
         nutrients = NutrientType.entries.map { nutrition.declaredValue(it) },
-        ingredientsText = ingredientsIndonesian.orNullIfBlank() ?: ingredients.orNullIfBlank(),
+        ingredientsTexts = listOfNotNull(
+            ingredientsIndonesian.orNullIfBlank(),
+            ingredients.orNullIfBlank()
+        ).distinct(),
         source = "Open Food Facts",
         sourceUrl = "${OpenFoodFactsApi.BASE_URL}product/$barcode",
         lastUpdated = lastModifiedEpochSeconds?.let {

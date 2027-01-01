@@ -4,11 +4,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -34,11 +32,11 @@ import com.example.nutridial.presentation.common.DetailHeader
 import com.example.nutridial.presentation.common.Disclaimer
 import com.example.nutridial.presentation.common.LabeledText
 import com.example.nutridial.presentation.common.LoadingIndicator
+import com.example.nutridial.presentation.common.NutrientCard
+import com.example.nutridial.presentation.common.PhosphateNote
 import com.example.nutridial.presentation.common.ProductSummary
 import com.example.nutridial.presentation.common.ScrollingScreen
 import com.example.nutridial.presentation.common.SectionTitle
-import com.example.nutridial.presentation.common.displayText
-import com.example.nutridial.presentation.common.labelRes
 
 @Composable
 fun ProductScreen(
@@ -55,7 +53,7 @@ fun ProductContent(state: ProductUiState, onBackClick: () -> Unit, onRetryClick:
         DetailHeader(R.string.result_title, onBackClick)
         when (val lookup = state.lookup) {
             null -> LoadingIndicator()
-            is ProductLookup.Found -> ProductDetails(lookup.product)
+            is ProductLookup.Found -> ProductDetails(lookup.product, state)
             ProductLookup.NotFound -> {
                 Failure(R.string.product_not_found, state.barcode)
                 OutlinedButton(onBackClick, Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
@@ -91,7 +89,7 @@ private fun RetryableFailure(messageRes: Int, barcode: String, onRetryClick: () 
 }
 
 @Composable
-private fun ProductDetails(product: Product) {
+private fun ProductDetails(product: Product, state: ProductUiState) {
     ProductSummary(
         name = product.name,
         brand = product.brand,
@@ -99,33 +97,21 @@ private fun ProductDetails(product: Product) {
         barcode = product.barcode,
         source = product.source
     )
-    SectionTitle(R.string.product_nutrients_title)
-    product.nutrients.forEach { nutrient ->
-        OutlinedCard(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    stringResource(nutrient.type.labelRes),
-                    style = MaterialTheme.typography.titleMedium
-                )
-                Text(nutrient.displayText(), style = MaterialTheme.typography.bodyLarge)
-                if (nutrient.amount == null) {
-                    Text(
-                        stringResource(R.string.explain_unavailable),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                }
-            }
+    SectionTitle(R.string.result_analysis_title)
+    state.analyses.forEach { NutrientCard(it) }
+    SectionTitle(R.string.result_ingredients_title)
+    if (product.ingredientsTexts.isEmpty()) {
+        Text(stringResource(R.string.data_unavailable), style = MaterialTheme.typography.bodyLarge)
+    } else {
+        PhosphateNote(state.phosphateAdditives)
+        Text(
+            stringResource(R.string.phosphate_unreviewed),
+            style = MaterialTheme.typography.bodyMedium
+        )
+        product.ingredientsTexts.forEach {
+            Text(it, style = MaterialTheme.typography.bodyLarge)
         }
     }
-    Text(
-        stringResource(R.string.product_comparison_pending),
-        style = MaterialTheme.typography.bodyMedium
-    )
-    SectionTitle(R.string.result_ingredients_title)
-    Text(
-        product.ingredientsText ?: stringResource(R.string.data_unavailable),
-        style = MaterialTheme.typography.bodyLarge
-    )
     SourceNote(product)
     Disclaimer()
 }

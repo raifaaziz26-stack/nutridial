@@ -14,7 +14,7 @@ import java.time.LocalDateTime
 
 /**
  * MOCK DATA for UI development. Products, amounts and limits are invented simulations, not
- * clinical recommendations. Statuses are fixed here; the comparison rules come in Phase 4.
+ * clinical recommendations. Statuses are fixed here and a test checks them against the rules.
  */
 internal object MockData {
     private const val SOURCE = "Data contoh"

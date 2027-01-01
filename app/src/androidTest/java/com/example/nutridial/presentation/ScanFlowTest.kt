@@ -18,6 +18,8 @@ import com.example.nutridial.domain.model.NutrientUnit
 import com.example.nutridial.domain.model.NutrientValue
 import com.example.nutridial.domain.model.Product
 import com.example.nutridial.domain.model.ProductLookup
+import com.example.nutridial.domain.model.UserNutritionLimit
+import com.example.nutridial.domain.usecase.AnalyzeNutrition
 import com.example.nutridial.presentation.product.ProductContent
 import com.example.nutridial.presentation.product.ProductUiState
 import com.example.nutridial.presentation.scan.ProductBarcodeOptions
@@ -64,6 +66,7 @@ class ScanFlowTest {
             name = "Produk Uji",
             brand = null,
             servingSize = null,
+            servingGrams = 15.0,
             nutrients = listOf(
                 NutrientValue(NutrientType.POTASSIUM, null, null, NutrientBasis.UNKNOWN),
                 NutrientValue(NutrientType.PHOSPHORUS, null, null, NutrientBasis.UNKNOWN),
@@ -71,20 +74,33 @@ class ScanFlowTest {
                     NutrientType.SODIUM, 42.8, NutrientUnit.MILLIGRAM, NutrientBasis.PER_100G
                 )
             ),
-            ingredientsText = null,
+            ingredientsTexts = emptyList(),
             source = "Open Food Facts",
             sourceUrl = "https://world.openfoodfacts.org/product/3017620422003",
             lastUpdated = null
         )
         composeRule.setContent {
-            ProductContent(ProductUiState(product.barcode, ProductLookup.Found(product)), {}, {})
+            val limit = UserNutritionLimit(
+                NutrientType.SODIUM, 5.0, NutrientUnit.MILLIGRAM, NutrientBasis.PER_SERVING
+            )
+            ProductContent(
+                ProductUiState(
+                    product.barcode,
+                    ProductLookup.Found(product),
+                    AnalyzeNutrition()(product.nutrients, product.servingGrams, listOf(limit))
+                ),
+                {},
+                {}
+            )
         }
-        composeRule.onNodeWithText("42,8 mg per 100 g").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("42,8 mg per 100 g", substring = true).performScrollTo().assertIsDisplayed()
         assertEquals(
             2,
             composeRule.onAllNodesWithText(text(R.string.explain_unavailable))
                 .fetchSemanticsNodes().size
         )
+        composeRule.onNodeWithText("6,42 mg per porsi", substring = true).assertExists()
+        composeRule.onNodeWithText("1,42 mg", substring = true).assertExists()
         composeRule.onNodeWithText(text(R.string.disclaimer)).performScrollTo().assertIsDisplayed()
     }
 

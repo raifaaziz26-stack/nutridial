@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 NutriDial is a native Android app (Kotlin, Jetpack Compose) that helps chronic kidney disease (CKD) patients look up packaged food by barcode, compare potassium/phosphorus/sodium against limits they enter themselves, and log physical activity. The UI language is Bahasa Indonesia.
 
-**Current state:** Phases 1 to 3 are done: four tabs (Beranda, Pindai, Riwayat, Profil), camera barcode scanning, and a product screen with live Open Food Facts data. Beranda, Riwayat and the result detail screen still run on labeled mock data. Not built yet: the comparison rules and phosphate keyword detection (Phase 4; mock results carry hardcoded statuses), and saving scans, activity entry and persistent storage (Phase 5; the profile is kept in memory only). The specs in `docs/` (in Indonesian) are the source of truth; `docs/README.md` gives the reading order and `docs/Development-Roadmap.md` the phases.
+**Current state:** Phases 1 to 4 are done: four tabs (Beranda, Pindai, Riwayat, Profil), camera barcode scanning, and a product screen that compares live Open Food Facts data with the limits in Profil and flags possible phosphate additives. Beranda, Riwayat and the scan result detail screen still run on labeled mock data. Not built yet: saving scans, activity entry and persistent storage (Phase 5; the profile is kept in memory only). The specs in `docs/` (in Indonesian) are the source of truth; `docs/README.md` gives the reading order and `docs/Development-Roadmap.md` the phases.
 
 ## Commands
 
@@ -57,6 +57,11 @@ Open Food Facts specifics (`data/remote`):
 - The mapper converts to mg, prefers per-serving values, and returns a null amount for unknown units or bounds such as `<`.
 - Requests must send an identifying User-Agent with a contact (currently the GitHub repo URL). Product reads are limited to 15 per minute per IP.
 - kotlinx-serialization stays at 1.9.0 until Kotlin is upgraded; 1.10.0 and later need Kotlin 2.3. OkHttp stays on the 4.12 line that Retrofit 3.0.0 is built against.
+
+Analysis (`domain/usecase`):
+
+- `AnalyzeNutrition` holds all comparison rules. A per-100 g value is converted only when the serving size is known in grams; millilitre servings are reported as not comparable (owner decision).
+- `DetectPhosphateAdditives` checks every language version of the ingredients, because they can differ. Its keyword list has not been reviewed by an expert; keep the on-screen notice until it has.
 
 Scan flow: camera permission → barcode → ViewModel → use case → repository → Open Food Facts → DTO mapped to domain → analysis, if data and units allow → UI state.
 

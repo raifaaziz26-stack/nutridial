@@ -1,4 +1,4 @@
-package com.example.nutridial
+    package com.example.nutridial
 
 import android.app.Application
 import com.example.nutridial.data.mock.InMemoryProfileRepository

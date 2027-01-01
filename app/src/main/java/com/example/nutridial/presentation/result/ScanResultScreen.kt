@@ -2,9 +2,6 @@ package com.example.nutridial.presentation.result
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -15,22 +12,16 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.nutridial.R
-import com.example.nutridial.domain.model.AnalysisStatus
-import com.example.nutridial.domain.model.NutrientAnalysis
 import com.example.nutridial.domain.model.ScanHistory
 import com.example.nutridial.presentation.common.DetailHeader
 import com.example.nutridial.presentation.common.Disclaimer
-import com.example.nutridial.presentation.common.LabeledText
+import com.example.nutridial.presentation.common.NutrientCard
+import com.example.nutridial.presentation.common.PhosphateNote
 import com.example.nutridial.presentation.common.ProductSummary
 import com.example.nutridial.presentation.common.SampleDataBanner
 import com.example.nutridial.presentation.common.ScrollingScreen
 import com.example.nutridial.presentation.common.SectionTitle
 import com.example.nutridial.presentation.common.StateContent
-import com.example.nutridial.presentation.common.StatusLabel
-import com.example.nutridial.presentation.common.displayText
-import com.example.nutridial.presentation.common.formatNumber
-import com.example.nutridial.presentation.common.labelRes
-import com.example.nutridial.presentation.common.symbol
 
 @Composable
 fun ScanResultScreen(
@@ -62,58 +53,10 @@ fun ScanResultScreen(
 }
 
 @Composable
-private fun NutrientCard(analysis: NutrientAnalysis) {
-    OutlinedCard(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                stringResource(analysis.value.type.labelRes),
-                style = MaterialTheme.typography.titleMedium
-            )
-            LabeledText(R.string.result_product_value, analysis.value.displayText())
-            LabeledText(R.string.result_limit, analysis.limit.displayText())
-            StatusLabel(analysis.status)
-            Text(analysis.explanation(), style = MaterialTheme.typography.bodyMedium)
-        }
-    }
-}
-
-@Composable
-private fun NutrientAnalysis.explanation(): String = when (status) {
-    AnalysisStatus.EXCEEDS_LIMIT -> {
-        val excess = excess
-        val limit = limit
-        if (excess != null && limit != null) {
-            stringResource(
-                R.string.explain_exceeds,
-                "${formatNumber(excess)} ${limit.unit.symbol()}"
-            )
-        } else {
-            stringResource(R.string.status_exceeds)
-        }
-    }
-    AnalysisStatus.WITHIN_LIMIT -> stringResource(R.string.explain_within)
-    AnalysisStatus.DATA_UNAVAILABLE -> stringResource(R.string.explain_unavailable)
-    AnalysisStatus.LIMIT_NOT_SET -> stringResource(R.string.explain_limit_not_set)
-    AnalysisStatus.NOT_COMPARABLE -> stringResource(R.string.explain_not_comparable)
-}
-
-@Composable
 private fun Ingredients(scan: ScanHistory) {
     Text(
         scan.ingredientsText ?: stringResource(R.string.data_unavailable),
         style = MaterialTheme.typography.bodyLarge
     )
-    if (scan.ingredientsText != null) {
-        Text(
-            if (scan.phosphateKeywords.isEmpty()) {
-                stringResource(R.string.phosphate_not_detected)
-            } else {
-                stringResource(
-                    R.string.phosphate_detected,
-                    scan.phosphateKeywords.joinToString()
-                )
-            },
-            style = MaterialTheme.typography.bodyMedium
-        )
-    }
+    if (scan.ingredientsText != null) PhosphateNote(scan.phosphateKeywords)
 }

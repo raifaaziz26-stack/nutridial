@@ -4,6 +4,7 @@ import java.util.concurrent.TimeUnit
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonPrimitive
 import okhttp3.HttpUrl
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -29,7 +30,7 @@ interface OpenFoodFactsApi {
         const val BASE_URL = "https://world.openfoodfacts.org/"
 
         private const val FIELDS = "code,product_name,product_name_id,brands,serving_size," +
-            "ingredients_text,ingredients_text_id,last_modified_t,nutrition"
+            "serving_quantity,serving_quantity_unit,ingredients_text,ingredients_text_id,last_modified_t,nutrition"
 
         /** The service requires a [userAgent] that identifies the app and a contact. */
         fun create(baseUrl: HttpUrl, userAgent: String): OpenFoodFactsApi {
@@ -65,6 +66,9 @@ data class ProductDto(
     @SerialName("product_name_id") val nameIndonesian: String? = null,
     val brands: String? = null,
     @SerialName("serving_size") val servingSize: String? = null,
+    /** Seen as a number, but kept loose so an odd value cannot fail the whole product. */
+    @SerialName("serving_quantity") val servingQuantity: JsonPrimitive? = null,
+    @SerialName("serving_quantity_unit") val servingQuantityUnit: String? = null,
     @SerialName("ingredients_text") val ingredients: String? = null,
     @SerialName("ingredients_text_id") val ingredientsIndonesian: String? = null,
     @SerialName("last_modified_t") val lastModifiedEpochSeconds: Long? = null,

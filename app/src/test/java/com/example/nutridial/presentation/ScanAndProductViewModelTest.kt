@@ -1,7 +1,16 @@
 package com.example.nutridial.presentation
 
 import androidx.lifecycle.SavedStateHandle
+import com.example.nutridial.data.mock.InMemoryProfileRepository
+import com.example.nutridial.domain.model.AnalysisStatus
+import com.example.nutridial.domain.model.NutrientBasis
+import com.example.nutridial.domain.model.NutrientType
+import com.example.nutridial.domain.model.NutrientUnit
+import com.example.nutridial.domain.model.NutrientValue
+import com.example.nutridial.domain.model.Product
 import com.example.nutridial.domain.model.ProductLookup
+import com.example.nutridial.domain.model.UserNutritionLimit
+import com.example.nutridial.domain.model.UserProfile
 import com.example.nutridial.domain.repository.ProductRepository
 import com.example.nutridial.presentation.product.ProductViewModel
 import com.example.nutridial.presentation.scan.ScanUiState
@@ -10,6 +19,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -57,6 +67,48 @@ class ScanAndProductViewModelTest {
     }
 
     @Test
+    fun changedLimitsReanalyzeWithoutAnotherRequest() = runTest {
+        val product = Product(
+            barcode = barcode,
+            name = null,
+            brand = null,
+            servingSize = null,
+            servingGrams = null,
+            nutrients = listOf(
+                NutrientValue(
+                    NutrientType.SODIUM, 700.0, NutrientUnit.MILLIGRAM, NutrientBasis.PER_SERVING
+                )
+            ),
+            ingredientsTexts = listOf("Garam, E452"),
+            source = "",
+            sourceUrl = "",
+            lastUpdated = null
+        )
+        var requests = 0
+        val profiles = InMemoryProfileRepository()
+        val viewModel = ProductViewModel(
+            SavedStateHandle(mapOf(ProductViewModel.BARCODE_ARG to barcode)),
+            object : ProductRepository {
+                override suspend fun findByBarcode(barcode: String): ProductLookup {
+                    requests++
+                    return ProductLookup.Found(product)
+                }
+            },
+            profiles
+        )
+        fun status() = viewModel.uiState.value.analyses.single().status
+        assertEquals(AnalysisStatus.LIMIT_NOT_SET, status())
+        assertEquals(listOf("E452"), viewModel.uiState.value.phosphateAdditives)
+
+        val limit = UserNutritionLimit(
+            NutrientType.SODIUM, 500.0, NutrientUnit.MILLIGRAM, NutrientBasis.PER_SERVING
+        )
+        profiles.save(UserProfile(limits = listOf(limit)))
+        assertEquals(AnalysisStatus.EXCEEDS_LIMIT, status())
+        assertEquals(1, requests)
+    }
+
+    @Test
     fun retryLooksTheProductUpAgain() {
         val results = ArrayDeque(listOf(ProductLookup.ConnectionFailed, ProductLookup.NotFound))
         val requested = mutableListOf<String>()
@@ -67,7 +119,8 @@ class ScanAndProductViewModelTest {
                     requested += barcode
                     return results.removeFirst()
                 }
-            }
+            },
+            InMemoryProfileRepository()
         )
         assertEquals(ProductLookup.ConnectionFailed, viewModel.uiState.value.lookup)
         viewModel.retry()

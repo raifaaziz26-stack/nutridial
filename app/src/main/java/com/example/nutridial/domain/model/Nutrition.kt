@@ -33,10 +33,14 @@ enum class AnalysisStatus {
     NOT_COMPARABLE
 }
 
-/** [excess] is how far the product is over the limit, in the limit's unit. */
+/**
+ * [excess] is how far the product is over the limit, in the limit's unit. [convertedValue] is set
+ * when the product's value had to be converted to the limit's basis.
+ */
 data class NutrientAnalysis(
     val value: NutrientValue,
     val limit: UserNutritionLimit?,
     val status: AnalysisStatus,
-    val excess: Double? = null
+    val excess: Double? = null,
+    val convertedValue: NutrientValue? = null
 )

@@ -63,7 +63,7 @@ class OpenFoodFactsRepositoryTest {
             "nutrition":{"input_sets":[${set("""{"unit":"g","value":0.86}""")}]}}"""
         )
         assertEquals("Mi Goreng", product.name)
-        assertEquals("Flour", product.ingredientsText)
+        assertEquals(listOf("Flour"), product.ingredientsTexts)
         assertEquals("1 serving (85 g)", product.servingSize)
         assertEquals(LocalDate.of(2026, 11, 30), product.lastUpdated)
         assertEquals(NutrientType.entries, product.nutrients.map { it.type })
@@ -71,6 +71,22 @@ class OpenFoodFactsRepositoryTest {
         val request = server.takeRequest()
         assertEquals("Test/1 (x)", request.getHeader("User-Agent"))
         assertTrue(request.path!!.startsWith("/api/v3.6/product/0089686010947.json?fields="))
+    }
+
+    @Test
+    fun keepsBothIngredientTextsAndOnlyGramServings() {
+        val both = product("""{"ingredients_text":"E452","ingredients_text_id":"Fosfat"}""")
+        assertEquals(listOf("Fosfat", "E452"), both.ingredientsTexts)
+
+        fun servingGrams(quantity: String, unit: String) = product(
+            """{"serving_quantity":$quantity,"serving_quantity_unit":"$unit"}"""
+        ).servingGrams
+        assertEquals(85.0, servingGrams("85", "g")!!, 0.0)
+        assertEquals(85.0, servingGrams("\"85\"", "g")!!, 0.0)
+        assertNull(servingGrams("250", "ml"))
+        assertNull(servingGrams("0", "g"))
+        assertNull(servingGrams("\"\"", "g"))
+        assertNull(both.servingGrams)
     }
 
     @Test

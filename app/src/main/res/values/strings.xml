@@ -70,14 +70,13 @@
     <string name="result_source">Sumber data</string>
     <string name="result_analysis_title">Perbandingan dengan batas</string>
     <string name="result_product_value">Kandungan</string>
+    <string name="result_converted_value">Dihitung dari ukuran porsi</string>
     <string name="result_limit">Batas</string>
     <string name="result_ingredients_title">Komposisi</string>
     <string name="phosphate_detected">Kemungkinan bahan tambahan fosfat terdeteksi: %1$s. Ini hanya indikasi dari teks komposisi, bukan jumlah fosfor.</string>
     <string name="phosphate_not_detected">Tidak ada kata kunci bahan tambahan fosfat yang terdeteksi. Ini tidak memastikan produk bebas fosfat.</string>
 
     <string name="retry">Coba lagi</string>
-    <string name="product_nutrients_title">Kandungan nutrisi</string>
-    <string name="product_comparison_pending">Perbandingan dengan batas Anda belum tersedia di versi ini.</string>
     <string name="product_source_note">Data produk diisi oleh kontributor Open Food Facts (lisensi ODbL) dan bisa tidak lengkap atau keliru. Periksa kembali label kemasan.</string>
     <string name="product_source_link">Lihat data di Open Food Facts</string>
     <string name="product_last_updated">Data diperbarui: %1$s</string>
@@ -87,6 +86,8 @@
     <string name="product_rate_limited">Terlalu banyak permintaan. Tunggu sekitar satu menit, lalu coba lagi.</string>
     <string name="product_service_failed">Open Food Facts sedang bermasalah. Coba lagi nanti.</string>
 
+    <string name="phosphate_unreviewed">Daftar kata kunci fosfat ini belum ditinjau oleh dokter atau ahli gizi.</string>
+
     <string name="profile_name">Nama</string>
     <string name="profile_limits_title">Batas nutrisi per porsi</string>
     <string name="profile_limits_help">Isi hanya sesuai arahan dokter atau ahli gizi Anda. Kosongkan jika belum ada arahan.</string>
@@ -95,7 +96,7 @@
     <string name="profile_date">Tanggal arahan (HH/BB/TTTT)</string>
     <string name="profile_date_error">Isi tanggal yang benar dan tidak di masa depan. Contoh: 31/12/2026</string>
     <string name="profile_source_note">Sumber arahan (misalnya nama dokter)</string>
-    <string name="profile_temporary_notice">Versi pengembangan: isian hanya disimpan sementara, hilang saat aplikasi ditutup, dan belum dipakai pada contoh hasil.</string>
+    <string name="profile_temporary_notice">Versi pengembangan: isian hilang saat aplikasi ditutup. Batas ini dipakai untuk produk yang Anda pindai, bukan untuk data contoh.</string>
     <string name="profile_save">Simpan</string>
     <string name="profile_saved">Tersimpan sementara.</string>
     <string name="profile_not_saved">Belum tersimpan. Periksa isian yang ditandai.</string>
