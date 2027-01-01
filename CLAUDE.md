@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 NutriDial is a native Android app (Kotlin, Jetpack Compose) that helps chronic kidney disease (CKD) patients look up packaged food by barcode, compare potassium/phosphorus/sodium against limits they enter themselves, and log physical activity. The UI language is Bahasa Indonesia.
 
-**Current state:** Phase 1 (foundation) is done: a single `:app` module with `presentation`, `domain`, and `data` packages and bottom navigation between four placeholder screens (Beranda, Pindai, Riwayat, Profil). `domain` and `data` are still empty, no features exist, and the theme is the template default. Tabs are defined in `presentation/navigation/TopLevelDestination.kt`. The specs in `docs/` (in Indonesian) are the source of truth; `docs/README.md` gives the reading order and `docs/Development-Roadmap.md` the phases.
+**Current state:** Phases 1 and 2 are done: four tabs (Beranda, Pindai, Riwayat, Profil) plus a result detail screen, each with UI state, running on labeled mock data. Not built yet: camera scanning and Open Food Facts (Phase 3), the comparison rules (Phase 4; mock results carry hardcoded statuses), and activity entry and persistent storage (Phase 5; the profile is kept in memory only). The specs in `docs/` (in Indonesian) are the source of truth; `docs/README.md` gives the reading order and `docs/Development-Roadmap.md` the phases.
 
 ## Commands
 
@@ -20,7 +20,7 @@ Run from the repository root (PowerShell; use `./gradlew` in Bash):
 .\gradlew.bat :app:connectedDebugAndroidTest # instrumented/Compose UI tests (needs a device)
 
 # Single unit test class (append .methodName for one method)
-.\gradlew.bat :app:testDebugUnitTest --tests "com.example.nutridial.ExampleUnitTest"
+.\gradlew.bat :app:testDebugUnitTest --tests "com.example.nutridial.presentation.ViewModelTest"
 
 # Single instrumented test class
 .\gradlew.bat :app:connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.class=com.example.nutridial.ExampleInstrumentedTest"
@@ -41,6 +41,15 @@ Three layers, Presentation → Domain ← Data (`docs/System-Architecture.md`). 
 - **Presentation:** Compose screens, ViewModels, and UI state covering loading/success/empty/error. Composables contain no business logic or network calls.
 - **Domain:** models, use cases (e.g. ScanProduct, AnalyzeNutrition, SaveScanHistory, RecordActivity), repository interfaces, and the comparison rules. No dependency on Android UI, Retrofit, or Room, so the rules can be tested as plain JVM unit tests.
 - **Data:** repository implementations, Open Food Facts remote source, DTOs and mappers to domain models, local storage.
+
+How the code wires this up:
+
+- `AppContainer` (in `NutriDialApplication.kt`) is the only place that chooses repository implementations. Replace the `data/mock` classes there.
+- Each ViewModel has a companion `Factory` that reads from `appContainer`. Repository flows become `UiState` through `stateIn(viewModel)`, which also maps failures to `UiState.Error`; `StateContent` renders the states.
+- Tabs are defined in `TopLevelDestination`; the bottom bar is hidden on any route not listed there.
+- `SampleDataBanner` must stay on every screen that shows mock data, and go once the data is real.
+- Limits are entered as whole milligrams only, because "1.500" is ambiguous in Indonesian.
+- No Figma design exists; the owner approved Material 3 with a fixed teal palette (no dynamic color).
 
 Scan flow: camera permission → barcode → ViewModel → use case → repository → Open Food Facts → DTO mapped to domain → analysis, if data and units allow → UI state.
 

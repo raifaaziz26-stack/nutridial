@@ -6,8 +6,78 @@
     <string name="nav_history">Riwayat</string>
     <string name="nav_profile">Profil</string>
 
-    <string name="home_placeholder">Ringkasan di Beranda belum tersedia.</string>
-    <string name="scan_placeholder">Pemindai barcode belum tersedia.</string>
-    <string name="history_placeholder">Riwayat pemindaian dan aktivitas belum tersedia.</string>
-    <string name="profile_placeholder">Profil dan batas nutrisi belum tersedia.</string>
+    <string name="back">Kembali</string>
+    <string name="loading">Memuat</string>
+    <string name="error_loading">Data gagal dimuat. Tutup lalu buka kembali halaman ini.</string>
+    <string name="data_unavailable">Data tidak tersedia</string>
+    <string name="sample_data_notice">Data contoh. Produk, angka, dan batas di bawah ini hanya simulasi, bukan data Anda atau rekomendasi klinis.</string>
+    <string name="disclaimer">NutriDial adalah alat bantu informasi, bukan alat diagnosis dan bukan pengganti dokter atau ahli gizi. Ikuti arahan tenaga kesehatan yang menangani Anda.</string>
+
+    <string name="nutrient_potassium">Kalium</string>
+    <string name="nutrient_phosphorus">Fosfor</string>
+    <string name="nutrient_sodium">Natrium</string>
+    <string name="nutrient_status">%1$s: %2$s</string>
+    <string name="unit_mg">mg</string>
+    <string name="unit_g">g</string>
+    <string name="basis_per_serving">per porsi</string>
+    <string name="basis_per_100g">per 100 g</string>
+    <string name="basis_unknown">(basis tidak diketahui)</string>
+
+    <string name="status_exceeds">Melebihi batas yang dimasukkan</string>
+    <string name="status_within">Belum melebihi batas yang dimasukkan</string>
+    <string name="status_limit_not_set">Batas belum diatur</string>
+    <string name="limit_missing">Belum diatur</string>
+    <string name="status_not_comparable">Tidak dapat dianalisis</string>
+    <string name="explain_exceeds">Nilai produk lebih tinggi %1$s dari batas yang dimasukkan.</string>
+    <string name="explain_within">Perbandingan ini hanya untuk satu porsi dan tidak memastikan produk sesuai untuk kondisi Anda.</string>
+    <string name="explain_unavailable">Sumber data tidak mencantumkan nilai ini. Bukan berarti kandungannya nol.</string>
+    <string name="explain_limit_not_set">Isi batas di Profil sesuai arahan tenaga kesehatan agar nilai ini dapat dibandingkan.</string>
+    <string name="explain_not_comparable">Satuan atau basis porsi produk tidak cocok dengan batas, jadi nilainya tidak dibandingkan.</string>
+
+    <string name="home_intro">Lihat kandungan kalium, fosfor, dan natrium pada makanan kemasan.</string>
+    <string name="home_scan_button">Pindai produk</string>
+    <string name="home_latest_scan">Pemindaian terakhir</string>
+    <string name="home_latest_activity">Aktivitas terakhir</string>
+
+    <string name="scan_unavailable">Pemindai kamera belum tersedia di versi ini.</string>
+    <string name="scan_tips_title">Cara memindai nanti</string>
+    <string name="scan_tip_position">1. Arahkan kamera ke barcode pada kemasan.</string>
+    <string name="scan_tip_light">2. Pastikan cahaya cukup dan barcode tidak terlipat.</string>
+    <string name="scan_tip_steady">3. Tahan ponsel sampai barcode terbaca.</string>
+    <string name="scan_view_samples">Lihat contoh hasil di Riwayat</string>
+
+    <string name="history_tab_scans">Pemindaian</string>
+    <string name="history_tab_activities">Aktivitas</string>
+    <string name="history_scans_empty">Belum ada riwayat pemindaian.</string>
+    <string name="history_activities_empty">Belum ada catatan aktivitas.</string>
+    <string name="activity_duration">Durasi: %1$d menit</string>
+    <string name="activity_steps">Langkah: %1$s</string>
+    <string name="activity_steps_missing">Langkah: tidak dicatat</string>
+
+    <string name="result_title">Hasil produk</string>
+    <string name="result_not_found">Hasil pemindaian ini tidak ditemukan.</string>
+    <string name="product_name_unavailable">Nama produk tidak tersedia</string>
+    <string name="result_brand">Merek</string>
+    <string name="result_serving_size">Ukuran porsi</string>
+    <string name="result_barcode">Barcode</string>
+    <string name="result_source">Sumber data</string>
+    <string name="result_analysis_title">Perbandingan dengan batas</string>
+    <string name="result_product_value">Kandungan</string>
+    <string name="result_limit">Batas</string>
+    <string name="result_ingredients_title">Komposisi</string>
+    <string name="phosphate_detected">Kemungkinan bahan tambahan fosfat terdeteksi: %1$s. Ini hanya indikasi dari teks komposisi, bukan jumlah fosfor.</string>
+    <string name="phosphate_not_detected">Tidak ada kata kunci bahan tambahan fosfat yang terdeteksi. Ini tidak memastikan produk bebas fosfat.</string>
+
+    <string name="profile_name">Nama</string>
+    <string name="profile_limits_title">Batas nutrisi per porsi</string>
+    <string name="profile_limits_help">Isi hanya sesuai arahan dokter atau ahli gizi Anda. Kosongkan jika belum ada arahan.</string>
+    <string name="profile_limit_label">Batas %1$s (mg per porsi)</string>
+    <string name="profile_limit_error">Isi angka bulat lebih dari 0, tanpa titik atau koma. Contoh penulisan: 1500</string>
+    <string name="profile_date">Tanggal arahan (HH/BB/TTTT)</string>
+    <string name="profile_date_error">Isi tanggal yang benar dan tidak di masa depan. Contoh: 31/12/2026</string>
+    <string name="profile_source_note">Sumber arahan (misalnya nama dokter)</string>
+    <string name="profile_temporary_notice">Versi pengembangan: isian hanya disimpan sementara, hilang saat aplikasi ditutup, dan belum dipakai pada contoh hasil.</string>
+    <string name="profile_save">Simpan</string>
+    <string name="profile_saved">Tersimpan sementara.</string>
+    <string name="profile_not_saved">Belum tersimpan. Periksa isian yang ditandai.</string>
 </resources>

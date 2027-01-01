@@ -23,22 +23,22 @@ class NavigationTest {
 
     @Test
     fun startsOnHome() {
-        assertOnScreen(R.string.nav_home, R.string.home_placeholder)
+        assertOnScreen(R.string.nav_home, R.string.home_intro)
     }
 
     @Test
     fun eachTabOpensItsScreen() {
         openTab(R.string.nav_scan)
-        assertOnScreen(R.string.nav_scan, R.string.scan_placeholder)
+        assertOnScreen(R.string.nav_scan, R.string.scan_unavailable)
 
         openTab(R.string.nav_history)
-        assertOnScreen(R.string.nav_history, R.string.history_placeholder)
+        assertOnScreen(R.string.nav_history, R.string.history_tab_scans)
 
         openTab(R.string.nav_profile)
-        assertOnScreen(R.string.nav_profile, R.string.profile_placeholder)
+        assertOnScreen(R.string.nav_profile, R.string.profile_limits_help)
 
         openTab(R.string.nav_home)
-        assertOnScreen(R.string.nav_home, R.string.home_placeholder)
+        assertOnScreen(R.string.nav_home, R.string.home_intro)
     }
 
     @Test
@@ -46,7 +46,7 @@ class NavigationTest {
         openTab(R.string.nav_scan)
         openTab(R.string.nav_profile)
         pressBack()
-        assertOnScreen(R.string.nav_home, R.string.home_placeholder)
+        assertOnScreen(R.string.nav_home, R.string.home_intro)
     }
 
     private fun tab(@StringRes label: Int) =

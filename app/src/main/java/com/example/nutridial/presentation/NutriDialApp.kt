@@ -13,24 +13,27 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.nutridial.presentation.navigation.NutriDialNavHost
 import com.example.nutridial.presentation.navigation.TopLevelDestination
+import com.example.nutridial.presentation.navigation.navigateToTopLevel
 
 @Composable
 fun NutriDialApp(navController: NavHostController = rememberNavController()) {
     val backStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = backStackEntry?.destination?.route
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         bottomBar = {
-            NutriDialNavigationBar(
-                currentRoute = backStackEntry?.destination?.route,
-                onDestinationClick = navController::navigateToTopLevel
-            )
+            if (TopLevelDestination.entries.any { it.route == currentRoute }) {
+                NutriDialNavigationBar(
+                    currentRoute = currentRoute,
+                    onDestinationClick = navController::navigateToTopLevel
+                )
+            }
         }
     ) { innerPadding ->
         NutriDialNavHost(
@@ -62,14 +65,5 @@ private fun NutriDialNavigationBar(
                 label = { Text(stringResource(destination.labelRes)) }
             )
         }
-    }
-}
-
-/** Switches tabs, keeping each tab's state and a single copy of it on the back stack. */
-private fun NavHostController.navigateToTopLevel(destination: TopLevelDestination) {
-    navigate(destination.route) {
-        popUpTo(graph.findStartDestination().id) { saveState = true }
-        launchSingleTop = true
-        restoreState = true
     }
 }

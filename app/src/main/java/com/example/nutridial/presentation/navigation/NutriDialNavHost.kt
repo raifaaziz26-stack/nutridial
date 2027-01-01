@@ -2,27 +2,59 @@ package com.example.nutridial.presentation.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.example.nutridial.presentation.history.HistoryScreen
 import com.example.nutridial.presentation.home.HomeScreen
 import com.example.nutridial.presentation.profile.ProfileScreen
+import com.example.nutridial.presentation.result.ScanResultScreen
+import com.example.nutridial.presentation.result.ScanResultViewModel.Companion.SCAN_ID_ARG
 import com.example.nutridial.presentation.scan.ScanScreen
+
+private const val RESULT_ROUTE = "result"
 
 @Composable
 fun NutriDialNavHost(
     navController: NavHostController,
     modifier: Modifier = Modifier
 ) {
+    val openResult: (String) -> Unit = { id ->
+        navController.navigate("$RESULT_ROUTE/$id") { launchSingleTop = true }
+    }
+
     NavHost(
         navController = navController,
         startDestination = TopLevelDestination.HOME.route,
         modifier = modifier
     ) {
-        composable(TopLevelDestination.HOME.route) { HomeScreen() }
-        composable(TopLevelDestination.SCAN.route) { ScanScreen() }
-        composable(TopLevelDestination.HISTORY.route) { HistoryScreen() }
+        composable(TopLevelDestination.HOME.route) {
+            HomeScreen(
+                onScanClick = { navController.navigateToTopLevel(TopLevelDestination.SCAN) },
+                onResultClick = openResult
+            )
+        }
+        composable(TopLevelDestination.SCAN.route) {
+            ScanScreen(
+                onViewSamplesClick = {
+                    navController.navigateToTopLevel(TopLevelDestination.HISTORY)
+                }
+            )
+        }
+        composable(TopLevelDestination.HISTORY.route) { HistoryScreen(onResultClick = openResult) }
         composable(TopLevelDestination.PROFILE.route) { ProfileScreen() }
+        composable("$RESULT_ROUTE/{$SCAN_ID_ARG}") {
+            ScanResultScreen(onBackClick = { navController.popBackStack() })
+        }
+    }
+}
+
+/** Switches tabs, keeping each tab's state and a single copy of it on the back stack. */
+fun NavHostController.navigateToTopLevel(destination: TopLevelDestination) {
+    navigate(destination.route) {
+        popUpTo(graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
     }
 }
