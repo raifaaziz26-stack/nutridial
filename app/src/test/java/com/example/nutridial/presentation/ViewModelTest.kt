@@ -1,6 +1,7 @@
 package com.example.nutridial.presentation
 
 import androidx.lifecycle.SavedStateHandle
+import com.example.nutridial.data.mock.InMemoryActivityPlanRepository
 import com.example.nutridial.data.mock.InMemoryProfileRepository
 import com.example.nutridial.data.mock.MockActivityRepository
 import com.example.nutridial.data.mock.MockScanHistoryRepository
@@ -15,6 +16,7 @@ import com.example.nutridial.domain.repository.ActivityRepository
 import com.example.nutridial.domain.repository.ScanHistoryRepository
 import com.example.nutridial.presentation.activity.ActivityEntryViewModel
 import com.example.nutridial.presentation.activity.ActivityField
+import com.example.nutridial.presentation.activity.ActivityViewModel
 import com.example.nutridial.presentation.common.UiState
 import com.example.nutridial.presentation.history.HistoryViewModel
 import com.example.nutridial.presentation.home.HomeViewModel
@@ -72,23 +74,22 @@ class ViewModelTest {
 
     @Test
     fun noRecordsIsEmpty() = runTest {
-        val viewModel = HistoryViewModel(
-            FakeScans(flowOf(emptyList())),
-            FakeActivities(flowOf(emptyList()))
-        )
-        assertEquals(UiState.Empty, viewModel.scans.loaded())
-        assertEquals(UiState.Empty, viewModel.activities.loaded())
+        val history = HistoryViewModel(FakeScans(flowOf(emptyList())))
+        val activity = activityViewModel(FakeActivities(flowOf(emptyList())))
+        assertEquals(UiState.Empty, history.scans.loaded())
+        assertEquals(UiState.Empty, activity.history.loaded())
     }
 
     @Test
-    fun failureInOneSourceOnlyAffectsThatList() = runTest {
-        val viewModel = HistoryViewModel(
-            FakeScans(flow { throw IOException() }),
-            MockActivityRepository()
-        )
-        assertEquals(UiState.Error, viewModel.scans.loaded())
-        assertTrue(viewModel.activities.loaded() is UiState.Success)
+    fun failureInOneSourceOnlyAffectsThatPart() = runTest {
+        val viewModel = activityViewModel(FakeActivities(flow { throw IOException() }))
+        assertEquals(UiState.Error, viewModel.history.loaded())
+        assertTrue(viewModel.recommendation.loaded() is UiState.Success)
     }
+
+    private fun activityViewModel(activities: ActivityRepository) = ActivityViewModel(
+        activities, InMemoryActivityPlanRepository(), InMemoryProfileRepository()
+    )
 
     @Test
     fun resultFindsScanByIdOrReportsMissing() = runTest {
@@ -144,7 +145,7 @@ class ViewModelTest {
         val scanCount = scans.history.value.size
         val activityCount = activities.records.value.size
 
-        HistoryViewModel(scans, activities).deleteActivity("contoh-a")
+        activityViewModel(activities).deleteActivity("contoh-a")
         assertEquals(activityCount - 1, activities.records.value.size)
         assertTrue(activities.records.value.none { it.id == "contoh-a" })
 

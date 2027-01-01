@@ -16,13 +16,16 @@ data class ActivitySummary(
     val minutesPerDay: List<DailyMinutes>
 )
 
+/** This date and the six days before it. */
+fun LocalDate.lastSevenDays(): ClosedRange<LocalDate> = minusDays(6)..this
+
 /** Plain totals only. Activity is never rated or compared with a recommended amount. */
 class SummarizeActivity(private val today: () -> LocalDate = LocalDate::now) {
     operator fun invoke(records: List<ActivityRecord>): ActivitySummary {
         val today = today()
         return ActivitySummary(
             today = total(records.filter { it.date == today }),
-            lastSevenDays = total(records.filter { it.date in today.minusDays(6)..today }),
+            lastSevenDays = total(records.filter { it.date in today.lastSevenDays() }),
             minutesPerDay = (6L downTo 0L).map { daysAgo ->
                 val date = today.minusDays(daysAgo)
                 val ofDay = records.filter { it.date == date }

@@ -1,6 +1,7 @@
 package com.example.nutridial.domain.repository
 
 import com.example.nutridial.domain.model.Account
+import com.example.nutridial.domain.model.ActivityPlan
 import com.example.nutridial.domain.model.ActivityRecord
 import com.example.nutridial.domain.model.ProductLookup
 import com.example.nutridial.domain.model.ScanHistory
@@ -34,6 +35,13 @@ interface ActivityRepository {
     /** Newest first. */
     val records: Flow<List<ActivityRecord>>
     suspend fun save(record: ActivityRecord)
+    suspend fun delete(id: String)
+}
+
+interface ActivityPlanRepository {
+    /** Oldest first. */
+    val plans: Flow<List<ActivityPlan>>
+    suspend fun save(plan: ActivityPlan)
     suspend fun delete(id: String)
 }
 

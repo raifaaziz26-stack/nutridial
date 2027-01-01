@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 NutriDial is a native Android app (Kotlin, Jetpack Compose) that helps chronic kidney disease (CKD) patients look up packaged food by barcode, compare potassium/phosphorus/sodium against limits they enter themselves, and log physical activity. The UI language is Bahasa Indonesia.
 
-**Current state:** Phases 1 to 5 are done: four tabs (Beranda, Pindai, Riwayat, Profil), camera barcode scanning, a product screen that compares live Open Food Facts data with the limits in Profil and flags possible phosphate additives, and a Room database that keeps the profile, scans and activities. Phase 6 (hardening) is in progress; it also added local accounts (login, register, an optional data page for new accounts) and deleting scans and activities. Expert review is still to come. The specs in `docs/` (in Indonesian) are the source of truth; `docs/README.md` gives the reading order and `docs/Development-Roadmap.md` the phases.
+**Current state:** Phases 1 to 5 are done: five tabs (Beranda, Pindai, Aktivitas, Riwayat, Profil), camera barcode scanning, a product screen that compares live Open Food Facts data with the limits in Profil and flags possible phosphate additives, and a Room database that keeps the profile, scans and activities. Phase 6 (hardening) is in progress; it also added local accounts (login, register, an optional data page for new accounts) and deleting scans and activities. Expert review is still to come. The specs in `docs/` (in Indonesian) are the source of truth; `docs/README.md` gives the reading order and `docs/Development-Roadmap.md` the phases.
 
 ## Commands
 
@@ -67,6 +67,7 @@ Local storage (`data/local`):
 - KSP must be 2.3 or later: 2.2.10-2.0.2 fails with AGP's built-in Kotlin. Room stays on 2.8 while Room 3 is not stable.
 - Accounts exist on the device only (owner decision, no backend). Passwords are stored as salted PBKDF2 and cannot be recovered. The login separates users inside the app; the database file itself is not encrypted by the app.
 - Every record has an `accountId`, and the repositories only touch the signed-in account's. Records from before accounts existed have id 1, so the first registered account takes them over.
+- The daily reminder time is part of the profile; `ReminderScheduler` follows it, so signing out cancels the reminder. Its text must stay free of health information.
 - UI tests must use an in-memory or separately named database, not the app's own.
 
 Analysis (`domain/usecase`):
@@ -83,15 +84,16 @@ These are product and safety requirements, not preferences:
 - Missing nutrient data is `null`/"Data tidak tersedia", never 0. Do not invent values the API did not return.
 - Every nutrient value carries a unit and a basis (per serving / per 100 g / unknown). Compare only when product and limit share both; convert per 100 g to per serving only with a valid serving size. Otherwise report it as not analyzable.
 - The decision method ("SPK") is a rule-based comparison for each nutrient separately: `value > limit` → "Melebihi batas yang dimasukkan"; `value <= limit` → "Belum melebihi batas yang dimasukkan"; no limit → "Batas belum diatur". No SAW/weighted scoring, combined score, or food ranking.
-- Birth date, weight, height, CKD stage and dialysis status are optional and recorded only. Do not derive limits, scores or advice from them.
-- Limits and activity targets are individual and entered by the user from their clinician's guidance. Never hardcode or suggest clinical limits or universal activity targets.
+- All profile data is optional. Never derive nutrition limits or scores from it; only `RecommendActivities` uses it for advice. Weight and height are recorded only.
+- Limits and activity targets are individual and entered by the user from their clinician's guidance. Never hardcode or suggest clinical limits or personal activity targets.
+- Activity recommendations (owner decision, 2027-01-02, replacing the earlier ban): `RecommendActivities` holds all rules and lists their sources. Do not add a rule without a published source. A doctor's restriction or an age under 18 hides the recommendation, and the user's own plans from their doctor come first. Kidney stage and nutrition limits are required but do not change the result, and the screen says so. The rules have not been reviewed by a doctor; keep the notice until they have. Never score or rate records against the 150-minute reference.
 - Never call food "aman" (safe) or "berbahaya" (dangerous), and never present output as diagnosis or medical advice. Results need a disclaimer.
 - Phosphate-additive keyword matches in ingredients indicate possible presence only; never infer a phosphorus amount from them.
 - Status must not be conveyed by color alone.
 
 ## Working agreement (from `docs/AI-Agent-Instructions.md`)
 
-- Items marked **TBD** in the docs are the owner's decisions; ask rather than pick. Still open: the phosphate keyword list, which needs expert review. Do not add Firebase, Supabase, or another backend without approval.
+- Items marked **TBD** in the docs are the owner's decisions; ask rather than pick. Still open: the phosphate keyword list and the activity recommendation rules, which need expert review. Do not add Firebase, Supabase, or another backend without approval.
 - Owner decisions from 2027-01-01, which override the TBDs in the docs: minSdk 26 and targetSdk 37; the first version supports per-serving limits only; data stays local, in Room, with backup off; login uses local accounts (2027-01-02, replacing the earlier "no login"); manual constructor injection, no DI library; bundled ML Kit for scanning; Kotlin Serialization for JSON.
 - Before coding: state the roadmap phase, the files to be created or changed, and assumptions/unknowns. Wait for approval if an undecided architecture or product choice is involved.
 - After coding: summarize the changes, and report the build/test commands actually run with their real results, plus tests not run.

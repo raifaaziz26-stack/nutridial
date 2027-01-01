@@ -16,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
@@ -75,7 +76,16 @@ private fun NutriDialNavigationBar(
                         contentDescription = null
                     )
                 },
-                label = { LimitedFontScale { Text(stringResource(destination.labelRes), maxLines = 1) } },
+                label = {
+                    // The longest of the five labels is cut off on a phone when it gets larger.
+                    LimitedFontScale(max = 1.15f) {
+                        Text(
+                            stringResource(destination.labelRes),
+                            letterSpacing = 0.sp,
+                            maxLines = 1
+                        )
+                    }
+                },
                 colors = NavigationBarItemDefaults.colors(
                     selectedIconColor = colors.onPrimary,
                     selectedTextColor = colors.primary,

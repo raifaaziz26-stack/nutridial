@@ -52,8 +52,6 @@
     <string name="scan_tip_light">Pastikan cahaya cukup dan barcode tidak terlipat.</string>
     <string name="scan_tip_steady">Tahan ponsel sampai barcode terbaca.</string>
 
-    <string name="history_tab_scans">Pemindaian</string>
-    <string name="history_tab_activities">Aktivitas</string>
     <string name="history_scans_empty">Belum ada riwayat pemindaian.</string>
     <string name="history_activities_empty">Belum ada catatan aktivitas.</string>
     <string name="activity_add">Catat aktivitas</string>
@@ -150,14 +148,14 @@
     <string name="setup_save">Simpan dan lanjut</string>
 
     <string name="profile_personal_title">Data diri (opsional)</string>
-    <string name="profile_personal_help">Hanya untuk catatan Anda. Aplikasi tidak menghitung atau menilai apa pun dari data ini.</string>
+    <string name="profile_personal_help">Umur dari tanggal lahir dipakai untuk rekomendasi aktivitas. Berat dan tinggi badan hanya untuk catatan Anda.</string>
     <string name="profile_birth_date">Tanggal lahir (HH/BB/TTTT)</string>
     <string name="profile_weight">Berat badan (kg)</string>
     <string name="profile_weight_error">Isi angka dari 1 sampai 500, paling banyak satu angka di belakang koma. Contoh: 62,5</string>
     <string name="profile_height">Tinggi badan (cm)</string>
     <string name="profile_height_error">Isi angka bulat dari 30 sampai 250.</string>
     <string name="profile_kidney_title">Kondisi ginjal (opsional)</string>
-    <string name="profile_kidney_help">Isi sesuai keterangan dokter Anda. Data ini hanya dicatat dan tidak dipakai untuk menentukan batas nutrisi.</string>
+    <string name="profile_kidney_help">Isi sesuai keterangan dokter Anda. Data ini diperlukan untuk rekomendasi aktivitas dan tidak dipakai untuk menentukan batas nutrisi.</string>
     <string name="profile_kidney_stage">Stadium penyakit ginjal kronis</string>
     <string name="profile_dialysis">Menjalani cuci darah (dialisis)</string>
     <string name="kidney_stage_1">1</string>
@@ -174,4 +172,80 @@
     <string name="chart_day">%1$s %2$s menit</string>
     <string name="chart_day_missing">%1$s tidak dicatat</string>
     <string name="chart_week_legend">Tanda – berarti tidak ada catatan pada hari itu.</string>
+
+    <string name="record">Catat</string>
+    <string name="record_activity">Catat %1$s</string>
+    <string name="plan_section">Arahan dokter Anda</string>
+    <string name="plan_add">Tambah arahan dokter</string>
+    <string name="plan_help">Isi sesuai arahan dokter atau tenaga kesehatan Anda. Kosongkan bagian yang tidak disebutkan.</string>
+    <string name="plan_type_label">Jenis aktivitas</string>
+    <string name="plan_duration_label">Durasi dalam menit (opsional)</string>
+    <string name="plan_duration_error">Isi angka bulat dari 1 sampai 1440, atau kosongkan.</string>
+    <string name="plan_times_label">Kali per minggu (opsional)</string>
+    <string name="plan_times_error">Isi angka bulat dari 1 sampai 21, atau kosongkan.</string>
+    <string name="plan_duration">Durasi</string>
+    <string name="plan_minutes">%1$d menit</string>
+    <string name="plan_times">Frekuensi</string>
+    <string name="plan_times_value">%1$d kali seminggu</string>
+    <string name="plan_notes">Catatan</string>
+    <string name="plan_not_filled">Tidak diisi</string>
+    <string name="plan_records">Tercatat %1$d kali dalam 7 hari terakhir.</string>
+    <string name="plan_no_records">Belum tercatat dalam 7 hari terakhir.</string>
+    <string name="plan_delete">Hapus arahan %1$s</string>
+
+    <string name="nav_activity">Aktivitas</string>
+    <string name="history_intro">Produk yang pernah Anda pindai.</string>
+    <string name="home_recommendations">Lihat rekomendasi aktivitas</string>
+    <string name="activity_intro">Rekomendasi, arahan dokter, dan catatan aktivitas Anda.</string>
+    <string name="activity_records_section">Aktivitas saya</string>
+
+    <string name="profile_activity_title">Aktivitas fisik (opsional)</string>
+    <string name="profile_activity_help">Dipakai untuk menyusun rekomendasi di halaman Aktivitas.</string>
+    <string name="profile_activity_level">Seberapa sering Anda bergerak atau berolahraga?</string>
+    <string name="activity_level_rarely">Jarang</string>
+    <string name="activity_level_sometimes">Kadang-kadang</string>
+    <string name="activity_level_regularly">Rutin</string>
+    <string name="profile_activity_restriction">Apakah dokter pernah melarang atau membatasi aktivitas fisik Anda?</string>
+
+    <string name="recommendation_section">Rekomendasi untuk Anda</string>
+    <string name="recommendation_missing">Rekomendasi muncul setelah data ini diisi dan disimpan di Profil:</string>
+    <string name="recommendation_open_profile">Lengkapi di Profil</string>
+    <string name="required_birth_date">Tanggal lahir</string>
+    <string name="required_kidney_stage">Stadium penyakit ginjal</string>
+    <string name="required_dialysis">Status cuci darah</string>
+    <string name="required_activity_level">Seberapa sering Anda bergerak</string>
+    <string name="required_activity_restriction">Ada atau tidaknya larangan dokter</string>
+    <string name="required_limits">Batas kalium, fosfor, dan natrium per porsi</string>
+    <string name="recommendation_notice">Disusun dari pedoman umum dan belum ditinjau dokter. Ini bukan resep. Tanyakan dulu kepada dokter Anda sebelum memulai.</string>
+    <string name="recommendation_restricted">Dokter pernah melarang atau membatasi aktivitas Anda, jadi aplikasi tidak memberi rekomendasi. Ikuti arahan dokter dan isi arahannya di halaman ini.</string>
+    <string name="recommendation_children">Pedoman yang dipakai aplikasi ini untuk orang dewasa. Untuk usia di bawah 18 tahun, tanyakan aktivitas yang sesuai kepada dokter.</string>
+    <string name="recommendation_weekly">Acuan KDIGO 2024 untuk orang dengan penyakit ginjal kronis: sedikitnya 150 menit intensitas sedang per minggu, atau sesuai kemampuan tubuh Anda.</string>
+    <string name="recommendation_basis">Disusun dari umur, status cuci darah, dan jawaban Anda tentang aktivitas. Stadium ginjal dan batas nutrisi tidak mengubah isinya, karena pedoman yang dipakai tidak mengaitkannya dengan jenis aktivitas. Sumber: National Kidney Foundation 2022, KDIGO 2024, WHO 2020.</string>
+    <string name="advice_rarely">Karena Anda jarang bergerak, mulai dari peregangan dan penguatan ringan. Tambahkan jalan kaki sedikit demi sedikit setelah tubuh terbiasa.</string>
+    <string name="advice_sometimes">Karena Anda kadang-kadang bergerak, tambah sedikit demi sedikit. Anda seharusnya masih bisa mengobrol saat beraktivitas.</string>
+    <string name="advice_regularly">Karena Anda sudah rutin bergerak, lanjutkan dengan intensitas sedang. Anda seharusnya masih bisa mengobrol saat beraktivitas.</string>
+    <string name="suggested_stretching">Peregangan</string>
+    <string name="suggested_stretching_reason">Membantu gerak sendi dan mengurangi kaku otot.</string>
+    <string name="suggested_strengthening">Penguatan otot ringan</string>
+    <string name="suggested_strengthening_reason">Membantu menambah kekuatan otot.</string>
+    <string name="suggested_walking">Jalan kaki</string>
+    <string name="suggested_cycling">Bersepeda</string>
+    <string name="suggested_endurance_reason">Membantu kerja jantung dan daya tahan tubuh.</string>
+    <string name="suggested_balance">Latihan keseimbangan</string>
+    <string name="suggested_balance_reason">Dianjurkan WHO mulai usia 65 tahun untuk membantu mencegah jatuh.</string>
+    <string name="dialysis_title">Waktu beraktivitas saat menjalani cuci darah</string>
+    <string name="dialysis_timing">Hemodialisis: pilih hari tanpa cuci darah atau sebelum cuci darah. Setelahnya, tekanan darah bisa terlalu rendah. Jika jadwal cuci darah terlewat dan cairan menumpuk, sebaiknya tidak beraktivitas hari itu.\n\nDialisis peritoneal: bisa terasa lebih nyaman saat perut kosong, misalnya pagi hari.</string>
+    <string name="fall_title">Risiko jatuh</string>
+    <string name="fall_advice">Jika Anda pernah jatuh atau mudah goyah, tanyakan kepada dokter jenis dan intensitas latihan yang sesuai.</string>
+    <string name="stop_title">Kapan harus berhenti</string>
+    <string name="stop_signs">Hentikan aktivitas dan hubungi dokter jika Anda merasakan nyeri atau tekanan di dada, leher, atau rahang, sesak berlebihan, jantung berdebar cepat atau tidak teratur, mual, pusing, atau sangat lelah.</string>
+
+    <string name="reminder_title">Pengingat aktivitas</string>
+    <string name="reminder_text">Buka NutriDial untuk melihat aktivitas Anda.</string>
+    <string name="reminder_switch">Ingatkan saya setiap hari</string>
+    <string name="reminder_time">Ubah jam: %1$s</string>
+    <string name="reminder_pick_time">Jam pengingat</string>
+    <string name="reminder_help">Waktunya bisa sedikit bergeser karena penghemat baterai. Abaikan pengingat jika Anda sedang tidak enak badan.</string>
+    <string name="reminder_denied">Izin notifikasi belum diberikan, jadi pengingat belum menyala. Aktifkan notifikasi NutriDial di pengaturan ponsel.</string>
+    <string name="reminder_open_settings">Buka pengaturan</string>
 </resources>

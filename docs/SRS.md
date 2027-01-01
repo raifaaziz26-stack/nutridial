@@ -17,6 +17,9 @@ Spesifikasi kebutuhan perangkat lunak NutriDial untuk Android. Persyaratan berik
 - FR-11: Pengguna dapat mencatat jenis dan durasi aktivitas fisik serta jumlah langkah.
 - FR-12: Sistem menampilkan riwayat aktivitas.
 - FR-13: Sistem menampilkan disclaimer bahwa hasil bukan diagnosis atau pengganti tenaga kesehatan.
+- FR-14: Pengguna dapat mencatat arahan aktivitas dari dokternya, dan arahan itu tampil sebelum rekomendasi aplikasi.
+- FR-15: Sistem menampilkan rekomendasi aktivitas umum dari pedoman resmi setelah data profil yang diperlukan lengkap.
+- FR-16: Pengguna dapat menyalakan pengingat aktivitas harian.
 
 ## 3. Kebutuhan Nonfungsional
 - NFR-01: Antarmuka mudah dipahami dan menggunakan Bahasa Indonesia.
@@ -33,7 +36,9 @@ Spesifikasi kebutuhan perangkat lunak NutriDial untuk Android. Persyaratan berik
 - Jangan membandingkan angka jika unit atau basis porsinya tidak cocok.
 - Nilai null/tidak tersedia tidak boleh diperlakukan sebagai 0.
 - Simpan tanggal pembaruan data produk jika tersedia.
-- Aktivitas fisik tidak menghasilkan penilaian medis atau rekomendasi klinis otomatis.
+- Aktivitas fisik tidak menghasilkan penilaian medis, skor, atau resep latihan.
+- Rekomendasi aktivitas (keputusan pemilik, 2 Januari 2027) hanya berisi saran umum dari pedoman resmi yang sumbernya ditampilkan, disertai pesan bahwa aturannya belum ditinjau dokter. Jika dokter melarang atau membatasi aktivitas, atau pengguna berusia di bawah 18 tahun, rekomendasi tidak ditampilkan.
+- Stadium ginjal dan batas nutrisi wajib diisi sebelum rekomendasi tampil, tetapi tidak mengubah isinya karena pedoman yang dipakai tidak mengaitkannya dengan aktivitas.
 
 ## 5. Kriteria Penerimaan Contoh
 Given nilai natrium produk 700 mg per porsi dan batas pengguna 500 mg per porsi, when analisis dijalankan, then aplikasi menampilkan “Melebihi batas yang dimasukkan” dan selisih 200 mg.

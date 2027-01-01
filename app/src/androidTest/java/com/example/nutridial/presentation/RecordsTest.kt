@@ -3,12 +3,9 @@ package com.example.nutridial.presentation
 import androidx.activity.ComponentActivity
 import androidx.annotation.StringRes
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -22,7 +19,6 @@ import com.example.nutridial.data.local.NutriDialDatabase
 import com.example.nutridial.data.local.RoomAccountRepository
 import com.example.nutridial.data.local.RoomActivityRepository
 import com.example.nutridial.data.local.RoomScanHistoryRepository
-import com.example.nutridial.domain.model.ActivityRecord
 import com.example.nutridial.domain.model.AnalysisStatus
 import com.example.nutridial.domain.model.NutrientAnalysis
 import com.example.nutridial.domain.model.NutrientBasis
@@ -35,18 +31,14 @@ import com.example.nutridial.presentation.activity.ActivityEntryScreen
 import com.example.nutridial.presentation.activity.ActivityEntryViewModel
 import com.example.nutridial.presentation.auth.AuthScreen
 import com.example.nutridial.presentation.auth.AuthViewModel
-import com.example.nutridial.presentation.history.HistoryScreen
-import com.example.nutridial.presentation.history.HistoryViewModel
 import com.example.nutridial.presentation.result.ScanResultScreen
 import com.example.nutridial.presentation.result.ScanResultViewModel
-import java.time.LocalDate
 import java.time.LocalDateTime
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -143,46 +135,6 @@ class RecordsTest {
         assertEquals("Bersepeda", record.activityType)
         assertEquals(25, record.durationMinutes)
         assertEquals(null, record.steps)
-    }
-
-    @Test
-    fun emptyHistoryStillOffersAddingAnActivity() {
-        var isAddClicked = false
-        val viewModel = HistoryViewModel(scans, activities)
-        composeRule.setContent { HistoryScreen({}, { isAddClicked = true }, viewModel) }
-        waitFor(text(R.string.history_scans_empty))
-
-        composeRule.onNodeWithText(text(R.string.history_tab_activities)).performClick()
-        waitFor(text(R.string.history_activities_empty))
-        composeRule.onNodeWithText(text(R.string.activity_add)).performClick()
-        assertTrue(isAddClicked)
-    }
-
-    @Test
-    fun activityIsDeletedOnlyAfterConfirmation() {
-        runBlocking {
-            activities.save(
-                ActivityRecord(
-                    date = LocalDate.of(2027, 1, 2), activityType = "Senam", durationMinutes = 10
-                )
-            )
-        }
-        val viewModel = HistoryViewModel(scans, activities)
-        composeRule.setContent { HistoryScreen({}, {}, viewModel) }
-        composeRule.onNodeWithText(text(R.string.history_tab_activities)).performClick()
-        waitFor("Senam")
-
-        val deleteButton = text(R.string.activity_delete, "Senam")
-        composeRule.onNodeWithContentDescription(deleteButton).performScrollTo().performClick()
-        composeRule.onNodeWithText(text(R.string.cancel)).performClick()
-        composeRule.onNodeWithText("Senam").assertExists()
-
-        composeRule.onNodeWithContentDescription(deleteButton).performScrollTo().performClick()
-        composeRule.onNode(
-            hasText(text(R.string.delete)) and hasAnyAncestor(isDialog())
-        ).performClick()
-        waitFor(text(R.string.history_activities_empty))
-        assertTrue(runBlocking { activities.records.first() }.isEmpty())
     }
 
     @Test

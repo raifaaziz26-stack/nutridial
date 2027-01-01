@@ -6,6 +6,8 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.PrimaryKey
 import androidx.room.Relation
+import com.example.nutridial.domain.model.ActivityLevel
+import com.example.nutridial.domain.model.ActivityPlan
 import com.example.nutridial.domain.model.ActivityRecord
 import com.example.nutridial.domain.model.AnalysisStatus
 import com.example.nutridial.domain.model.KidneyStage
@@ -19,6 +21,7 @@ import com.example.nutridial.domain.model.UserNutritionLimit
 import com.example.nutridial.domain.model.UserProfile
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.LocalTime
 
 @Entity(tableName = "scans")
 data class ScanEntity(
@@ -79,6 +82,16 @@ data class ActivityEntity(
     val notes: String?
 )
 
+@Entity(tableName = "activity_plans")
+data class ActivityPlanEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val accountId: Long,
+    val activityType: String,
+    val durationMinutes: Int?,
+    val timesPerWeek: Int?,
+    val notes: String?
+)
+
 /** The id is the id of the account that the profile belongs to. */
 @Entity(tableName = "profile")
 data class ProfileEntity(
@@ -88,7 +101,10 @@ data class ProfileEntity(
     val weightKg: Double? = null,
     val heightCm: Int? = null,
     val kidneyStage: KidneyStage? = null,
-    val isOnDialysis: Boolean? = null
+    val isOnDialysis: Boolean? = null,
+    val activityLevel: ActivityLevel? = null,
+    val hasActivityRestriction: Boolean? = null,
+    val reminderTime: LocalTime? = null
 )
 
 @Entity(
@@ -184,6 +200,17 @@ fun ActivityRecord.toEntity(accountId: Long) = ActivityEntity(
 fun ActivityEntity.toDomain() =
     ActivityRecord(id.toString(), date, activityType, durationMinutes, steps, notes)
 
+fun ActivityPlan.toEntity(accountId: Long) = ActivityPlanEntity(
+    accountId = accountId,
+    activityType = activityType,
+    durationMinutes = durationMinutes,
+    timesPerWeek = timesPerWeek,
+    notes = notes
+)
+
+fun ActivityPlanEntity.toDomain() =
+    ActivityPlan(id.toString(), activityType, durationMinutes, timesPerWeek, notes)
+
 fun UserProfile.toEntity(accountId: Long) = ProfileEntity(
     id = accountId,
     name = name,
@@ -191,7 +218,10 @@ fun UserProfile.toEntity(accountId: Long) = ProfileEntity(
     weightKg = weightKg,
     heightCm = heightCm,
     kidneyStage = kidneyStage,
-    isOnDialysis = isOnDialysis
+    isOnDialysis = isOnDialysis,
+    activityLevel = activityLevel,
+    hasActivityRestriction = hasActivityRestriction,
+    reminderTime = reminderTime
 )
 
 fun UserNutritionLimit.toEntity(accountId: Long) = ProfileLimitEntity(
@@ -211,6 +241,9 @@ fun ProfileWithLimits.toDomain() = UserProfile(
     heightCm = profile.heightCm,
     kidneyStage = profile.kidneyStage,
     isOnDialysis = profile.isOnDialysis,
+    activityLevel = profile.activityLevel,
+    hasActivityRestriction = profile.hasActivityRestriction,
+    reminderTime = profile.reminderTime,
     limits = limits.sortedBy { it.type }.map {
         UserNutritionLimit(it.type, it.amount, it.unit, it.basis, it.effectiveDate, it.sourceNote)
     }

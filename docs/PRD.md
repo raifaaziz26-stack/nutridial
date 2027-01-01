@@ -38,10 +38,10 @@ Memeriksa teks komposisi untuk kata kunci bahan tambahan fosfat, misalnya disodi
 Menyimpan ringkasan pemindaian dan hasil analisis agar pengguna dapat melihat riwayat. Retensi, ekspor, dan sinkronisasi data masih TBD.
 
 ### 5.6 Aktivitas Fisik
-Pengguna dapat mencatat jumlah langkah, jenis aktivitas, dan durasi. Target aktivitas harus dapat disesuaikan dan tidak boleh berupa rekomendasi universal untuk semua pasien CKD. Input manual menjadi baseline; integrasi sensor/perangkat wearable merupakan pengembangan lanjutan.
+Pengguna dapat mencatat jumlah langkah, jenis aktivitas, dan durasi. Target aktivitas harus dapat disesuaikan dan mengikuti arahan dokter. Aplikasi juga menampilkan saran umum dari pedoman resmi (KDIGO 2024, National Kidney Foundation, WHO 2020) yang disusun dari umur, status cuci darah, dan kebiasaan bergerak pengguna (keputusan pemilik, 2 Januari 2027). Aturan ini perlu ditinjau dokter sebelum dipakai pasien. Input manual menjadi baseline; integrasi sensor/perangkat wearable merupakan pengembangan lanjutan.
 
 ## 6. Batasan Produk
-- NutriDial tidak mendiagnosis, meresepkan diet, atau menentukan batas klinis secara otomatis.
+- NutriDial tidak mendiagnosis, meresepkan diet atau latihan, atau menentukan batas klinis secara otomatis. Rekomendasi aktivitas adalah saran umum, bukan resep.
 - Hasil hanya sebaik kelengkapan dan ketepatan data produk serta batas yang dimasukkan.
 - Tidak boleh menyatakan makanan “aman” secara absolut. Gunakan istilah seperti “belum melebihi batas yang dimasukkan” atau “melebihi batas yang dimasukkan”.
 - Tidak boleh menyimpulkan jumlah fosfor dari keberadaan bahan tambahan pada daftar komposisi.

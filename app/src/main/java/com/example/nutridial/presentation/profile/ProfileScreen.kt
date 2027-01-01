@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.nutridial.R
+import com.example.nutridial.domain.model.ActivityLevel
 import com.example.nutridial.domain.model.KidneyStage
 import com.example.nutridial.domain.model.NutrientType
 import com.example.nutridial.presentation.common.AppCard
@@ -140,6 +141,13 @@ private val KidneyStage.labelRes: Int
         KidneyStage.STAGE_5 -> R.string.kidney_stage_5
     }
 
+private val ActivityLevel.labelRes: Int
+    get() = when (this) {
+        ActivityLevel.RARELY -> R.string.activity_level_rarely
+        ActivityLevel.SOMETIMES -> R.string.activity_level_sometimes
+        ActivityLevel.REGULARLY -> R.string.activity_level_regularly
+    }
+
 /** Everything in the profile except the name. All of it is optional. */
 @Composable
 fun ProfileFields(state: ProfileUiState, viewModel: ProfileViewModel) {
@@ -177,6 +185,24 @@ fun ProfileFields(state: ProfileUiState, viewModel: ProfileViewModel) {
             selected = state.isOnDialysis,
             enabled = !state.isLoading,
             onSelect = viewModel::onDialysisChange
+        )
+    }
+    SectionTitle(R.string.profile_activity_title)
+    AppCard {
+        Text(stringResource(R.string.profile_activity_help), style = MaterialTheme.typography.bodyLarge)
+        Choice(
+            labelRes = R.string.profile_activity_level,
+            options = ActivityLevel.entries.map { it to it.labelRes },
+            selected = state.activityLevel,
+            enabled = !state.isLoading,
+            onSelect = viewModel::onActivityLevelChange
+        )
+        Choice(
+            labelRes = R.string.profile_activity_restriction,
+            options = listOf(true to R.string.yes, false to R.string.no),
+            selected = state.hasActivityRestriction,
+            enabled = !state.isLoading,
+            onSelect = viewModel::onActivityRestrictionChange
         )
     }
     SectionTitle(R.string.profile_limits_title)

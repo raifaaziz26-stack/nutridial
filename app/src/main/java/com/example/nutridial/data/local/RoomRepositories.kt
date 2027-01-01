@@ -1,8 +1,10 @@
 package com.example.nutridial.data.local
 
+import com.example.nutridial.domain.model.ActivityPlan
 import com.example.nutridial.domain.model.ActivityRecord
 import com.example.nutridial.domain.model.ScanHistory
 import com.example.nutridial.domain.model.UserProfile
+import com.example.nutridial.domain.repository.ActivityPlanRepository
 import com.example.nutridial.domain.repository.ActivityRepository
 import com.example.nutridial.domain.repository.ProfileRepository
 import com.example.nutridial.domain.repository.ScanHistoryRepository
@@ -43,6 +45,21 @@ class RoomActivityRepository(
 
     override suspend fun save(record: ActivityRecord) =
         dao.insert(record.toEntity(accountId.signedIn()))
+
+    override suspend fun delete(id: String) = dao.delete(id.toLong(), accountId.signedIn())
+}
+
+class RoomActivityPlanRepository(
+    private val dao: ActivityPlanDao,
+    private val accountId: Flow<Long?>
+) : ActivityPlanRepository {
+    override val plans: Flow<List<ActivityPlan>> =
+        accountId.queryOr(emptyList()) { id ->
+            dao.observeAll(id).map { plans -> plans.map { it.toDomain() } }
+        }
+
+    override suspend fun save(plan: ActivityPlan) =
+        dao.insert(plan.toEntity(accountId.signedIn()))
 
     override suspend fun delete(id: String) = dao.delete(id.toLong(), accountId.signedIn())
 }

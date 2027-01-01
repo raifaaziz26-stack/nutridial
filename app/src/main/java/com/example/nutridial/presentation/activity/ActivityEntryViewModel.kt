@@ -1,6 +1,8 @@
 package com.example.nutridial.presentation.activity
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -28,6 +30,7 @@ data class ActivityEntryUiState(
 
 class ActivityEntryViewModel(
     private val repository: ActivityRepository,
+    savedStateHandle: SavedStateHandle = SavedStateHandle(),
     today: () -> LocalDate = LocalDate::now
 ) : ViewModel() {
     private val parseDuration = ParseWholeNumber(1..MINUTES_PER_DAY)
@@ -36,7 +39,11 @@ class ActivityEntryViewModel(
 
     private val _uiState = MutableStateFlow(
         ActivityEntryUiState(
-            values = mapOf(ActivityField.DATE to today().format(ParsePastDate.FORMAT))
+            values = mapOf(
+                ActivityField.TYPE to savedStateHandle.get<String>(TYPE_ARG).orEmpty(),
+                ActivityField.DURATION to savedStateHandle.get<String>(MINUTES_ARG).orEmpty(),
+                ActivityField.DATE to today().format(ParsePastDate.FORMAT)
+            )
         )
     )
     val uiState: StateFlow<ActivityEntryUiState> = _uiState.asStateFlow()
@@ -84,11 +91,15 @@ class ActivityEntryViewModel(
     }
 
     companion object {
-        private const val MINUTES_PER_DAY = 24 * 60
+        const val TYPE_ARG = "type"
+        const val MINUTES_ARG = "minutes"
+        const val MINUTES_PER_DAY = 24 * 60
         private const val MAX_STEPS = 200_000
 
         val Factory = viewModelFactory {
-            initializer { ActivityEntryViewModel(appContainer.activityRepository) }
+            initializer {
+                ActivityEntryViewModel(appContainer.activityRepository, createSavedStateHandle())
+            }
         }
     }
 }

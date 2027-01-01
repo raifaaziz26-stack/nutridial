@@ -142,6 +142,12 @@ fun Disclaimer() {
 }
 
 @Composable
+fun Notice(@StringRes textRes: Int) {
+    val colors = MaterialTheme.colorScheme
+    Banner(R.drawable.ic_info, stringResource(textRes), colors.surfaceVariant, colors.onSurfaceVariant)
+}
+
+@Composable
 fun StatusLabel(status: AnalysisStatus) {
     val colors = MaterialTheme.colorScheme
     val (container, content) = when (status) {
@@ -291,7 +297,7 @@ fun ActivityCard(
 }
 
 @Composable
-fun WeeklyActivityCard(summary: ActivitySummary) {
+fun WeeklyActivityCard(summary: ActivitySummary, note: String? = null) {
     AppCard {
         Text(
             stringResource(R.string.activity_week_title),
@@ -300,6 +306,7 @@ fun WeeklyActivityCard(summary: ActivitySummary) {
         WeeklyActivityChart(summary.minutesPerDay)
         LabeledText(R.string.activity_summary_today, summary.today.displayText())
         LabeledText(R.string.activity_summary_week, summary.lastSevenDays.displayText())
+        note?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
         Text(
             stringResource(R.string.chart_week_legend),
             style = MaterialTheme.typography.bodyMedium,
@@ -371,14 +378,14 @@ fun FormField(
 }
 
 /**
- * Limits text enlargement to 130% for single words in fixed-width places such as tabs and chart
+ * Limits text enlargement, to 130% by default, for single words in fixed-width places such as tabs and chart
  * labels, where larger text would break in the middle of a word. Not for body text.
  */
 @Composable
-fun LimitedFontScale(content: @Composable () -> Unit) {
+fun LimitedFontScale(max: Float = 1.3f, content: @Composable () -> Unit) {
     val density = LocalDensity.current
     CompositionLocalProvider(
-        LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(1.3f)),
+        LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(max)),
         content = content
     )
 }

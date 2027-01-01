@@ -2,6 +2,7 @@ package com.example.nutridial.domain.model
 
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.LocalTime
 
 /** The id of a record that has not been stored yet; storage assigns the real one. */
 const val UNSAVED_ID = ""
@@ -29,8 +30,23 @@ data class ActivityRecord(
     val notes: String? = null
 )
 
-/** CKD stage as told by the user's doctor. Recorded only; no rule or advice depends on it. */
+/**
+ * An activity that the user's clinician advised, entered by the user. The app never fills in or
+ * suggests these values; null means the user left it empty.
+ */
+data class ActivityPlan(
+    val id: String = UNSAVED_ID,
+    val activityType: String,
+    val durationMinutes: Int? = null,
+    val timesPerWeek: Int? = null,
+    val notes: String? = null
+)
+
+/** CKD stage as told by the user's doctor. No limit or activity advice depends on the value. */
 enum class KidneyStage { STAGE_1, STAGE_2, STAGE_3A, STAGE_3B, STAGE_4, STAGE_5 }
+
+/** How used to physical activity the user says they are. */
+enum class ActivityLevel { RARELY, SOMETIMES, REGULARLY }
 
 /** Null means the user has not filled it in. */
 data class UserProfile(
@@ -40,5 +56,10 @@ data class UserProfile(
     val heightCm: Int? = null,
     val kidneyStage: KidneyStage? = null,
     val isOnDialysis: Boolean? = null,
+    val activityLevel: ActivityLevel? = null,
+    /** Whether a doctor ever forbade or restricted physical activity. */
+    val hasActivityRestriction: Boolean? = null,
+    /** Null when the daily reminder is off. */
+    val reminderTime: LocalTime? = null,
     val limits: List<UserNutritionLimit> = emptyList()
 )

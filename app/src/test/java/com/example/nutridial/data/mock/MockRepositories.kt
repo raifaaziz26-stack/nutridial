@@ -1,8 +1,10 @@
 package com.example.nutridial.data.mock
 
+import com.example.nutridial.domain.model.ActivityPlan
 import com.example.nutridial.domain.model.ActivityRecord
 import com.example.nutridial.domain.model.ScanHistory
 import com.example.nutridial.domain.model.UserProfile
+import com.example.nutridial.domain.repository.ActivityPlanRepository
 import com.example.nutridial.domain.repository.ActivityRepository
 import com.example.nutridial.domain.repository.ProfileRepository
 import com.example.nutridial.domain.repository.ScanHistoryRepository
@@ -39,5 +41,19 @@ class InMemoryProfileRepository : ProfileRepository {
 
     override suspend fun save(profile: UserProfile) {
         this.profile.value = profile
+    }
+}
+
+class InMemoryActivityPlanRepository(
+    initial: List<ActivityPlan> = emptyList()
+) : ActivityPlanRepository {
+    override val plans = MutableStateFlow(initial)
+
+    override suspend fun save(plan: ActivityPlan) {
+        plans.value = plans.value + plan
+    }
+
+    override suspend fun delete(id: String) {
+        plans.value = plans.value.filter { it.id != id }
     }
 }

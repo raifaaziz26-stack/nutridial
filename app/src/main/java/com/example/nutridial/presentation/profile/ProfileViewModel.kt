@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.nutridial.domain.model.ActivityLevel
 import com.example.nutridial.domain.model.KidneyStage
 import com.example.nutridial.domain.model.NutrientBasis
 import com.example.nutridial.domain.model.NutrientType
@@ -32,6 +33,8 @@ data class ProfileUiState(
     val values: Map<ProfileField, String> = emptyMap(),
     val kidneyStage: KidneyStage? = null,
     val isOnDialysis: Boolean? = null,
+    val activityLevel: ActivityLevel? = null,
+    val hasActivityRestriction: Boolean? = null,
     val limits: Map<NutrientType, String> = emptyMap(),
     val guidanceDate: String = "",
     val sourceNote: String = "",
@@ -75,6 +78,12 @@ class ProfileViewModel(
     fun onDialysisChange(isOnDialysis: Boolean?) =
         _uiState.update { it.copy(isOnDialysis = isOnDialysis, isSaved = false) }
 
+    fun onActivityLevelChange(level: ActivityLevel?) =
+        _uiState.update { it.copy(activityLevel = level, isSaved = false) }
+
+    fun onActivityRestrictionChange(hasRestriction: Boolean?) =
+        _uiState.update { it.copy(hasActivityRestriction = hasRestriction, isSaved = false) }
+
     fun onLimitChange(type: NutrientType, text: String) = _uiState.update {
         it.copy(
             limits = it.limits + (type to text),
@@ -112,27 +121,30 @@ class ProfileViewModel(
             return
         }
 
-        val profile = UserProfile(
-            name = form.name.trim(),
-            birthDate = birthDate.valueOrNull(),
-            weightKg = weight.valueOrNull(),
-            heightCm = height.valueOrNull(),
-            kidneyStage = form.kidneyStage,
-            isOnDialysis = form.isOnDialysis,
-            limits = limits.mapNotNull { (type, input) ->
-                (input as? ParsedInput.Valid)?.let {
-                    UserNutritionLimit(
-                        type = type,
-                        amount = it.value,
-                        unit = NutrientUnit.MILLIGRAM,
-                        basis = NutrientBasis.PER_SERVING,
-                        effectiveDate = date.valueOrNull(),
-                        sourceNote = form.sourceNote.trim().ifEmpty { null }
-                    )
-                }
-            }
-        )
         viewModelScope.launch {
+            // Starts from the stored profile to keep what this form does not show, like the reminder.
+            val profile = repository.profile.first().copy(
+                name = form.name.trim(),
+                birthDate = birthDate.valueOrNull(),
+                weightKg = weight.valueOrNull(),
+                heightCm = height.valueOrNull(),
+                kidneyStage = form.kidneyStage,
+                isOnDialysis = form.isOnDialysis,
+                activityLevel = form.activityLevel,
+                hasActivityRestriction = form.hasActivityRestriction,
+                limits = limits.mapNotNull { (type, input) ->
+                    (input as? ParsedInput.Valid)?.let {
+                        UserNutritionLimit(
+                            type = type,
+                            amount = it.value,
+                            unit = NutrientUnit.MILLIGRAM,
+                            basis = NutrientBasis.PER_SERVING,
+                            effectiveDate = date.valueOrNull(),
+                            sourceNote = form.sourceNote.trim().ifEmpty { null }
+                        )
+                    }
+                }
+            )
             repository.save(profile)
             _uiState.update { it.copy(isSaved = true) }
         }
@@ -151,6 +163,8 @@ class ProfileViewModel(
         ),
         kidneyStage = kidneyStage,
         isOnDialysis = isOnDialysis,
+        activityLevel = activityLevel,
+        hasActivityRestriction = hasActivityRestriction,
         limits = limits.associate { it.type to it.amount.toInt().toString() },
         guidanceDate = limits.firstOrNull()?.effectiveDate
             ?.format(ParsePastDate.FORMAT).orEmpty(),

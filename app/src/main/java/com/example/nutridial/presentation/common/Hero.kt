@@ -1,6 +1,7 @@
 package com.example.nutridial.presentation.common
 
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -17,6 +19,8 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
@@ -110,5 +114,24 @@ fun IconBadge(
         contentAlignment = Alignment.Center
     ) {
         Icon(painterResource(iconRes), contentDescription = null, tint = content)
+    }
+}
+
+/** Dark in both themes, because the button it is on is always white. */
+private val HeroButtonText = Color(0xFF00504A)
+
+/** The main action of a screen, for use inside [HeroHeader]. */
+@Composable
+fun HeroButton(@DrawableRes iconRes: Int, @StringRes textRes: Int, onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = Color.White,
+            contentColor = HeroButtonText
+        ),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp)
+    ) {
+        Icon(painterResource(iconRes), contentDescription = null)
+        Text(stringResource(textRes), Modifier.padding(start = 8.dp))
     }
 }

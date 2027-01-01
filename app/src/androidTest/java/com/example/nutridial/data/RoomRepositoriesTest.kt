@@ -7,9 +7,12 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.example.nutridial.data.local.NutriDialDatabase
 import com.example.nutridial.data.local.PasswordHasher
 import com.example.nutridial.data.local.RoomAccountRepository
+import com.example.nutridial.data.local.RoomActivityPlanRepository
 import com.example.nutridial.data.local.RoomActivityRepository
 import com.example.nutridial.data.local.RoomProfileRepository
 import com.example.nutridial.data.local.RoomScanHistoryRepository
+import com.example.nutridial.domain.model.ActivityLevel
+import com.example.nutridial.domain.model.ActivityPlan
 import com.example.nutridial.domain.model.ActivityRecord
 import com.example.nutridial.domain.model.NutrientBasis
 import com.example.nutridial.domain.model.NutrientType
@@ -21,6 +24,7 @@ import com.example.nutridial.domain.model.UserProfile
 import com.example.nutridial.domain.usecase.AnalyzeNutrition
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.LocalTime
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -138,12 +142,16 @@ class RoomRepositoriesTest {
         val accountId = accounts.current.map { it?.id }
         val activities = RoomActivityRepository(database.activityDao(), accountId)
         val profiles = RoomProfileRepository(database.profileDao(), accountId)
+        val plans = RoomActivityPlanRepository(database.activityPlanDao(), accountId)
+        val plan = ActivityPlan(activityType = "Jalan", durationMinutes = 15, notes = "Pagi")
         val record = ActivityRecord(
             date = LocalDate.of(2027, 1, 2), activityType = "Jalan", durationMinutes = 10
         )
 
         assertTrue(accounts.register("Ani", "ani", "rahasia 1"))
         activities.save(record)
+        plans.save(plan)
+        val anisPlanId = plans.plans.first().single().id
         profiles.save(profiles.profile.first().copy(limits = limits))
         val anisRecordId = activities.records.first().single().id
 
@@ -152,6 +160,8 @@ class RoomRepositoriesTest {
         assertEquals(UserProfile("Budi"), profiles.profile.first())
         assertTrue(activities.records.first().isEmpty())
         activities.delete(anisRecordId)
+        assertTrue(plans.plans.first().isEmpty())
+        plans.delete(anisPlanId)
         profiles.save(UserProfile("Budi"))
 
         accounts.signOut()
@@ -167,6 +177,10 @@ class RoomRepositoriesTest {
         assertEquals(
             anisRecordId,
             RoomActivityRepository(database.activityDao(), reopenedId).records.first().single().id
+        )
+        assertEquals(
+            listOf(plan.copy(id = anisPlanId)),
+            RoomActivityPlanRepository(database.activityPlanDao(), reopenedId).plans.first()
         )
         assertEquals(
             UserProfile("Ani", limits = limits),
@@ -204,6 +218,58 @@ class RoomRepositoriesTest {
             RoomActivityRepository(database.activityDao(), accountId)
                 .records.first().single().durationMinutes
         )
+    }
+
+    @Test
+    fun version3KeepsTheProfileAndStoresTheNewAnswers() = runBlocking {
+        database.close()
+        context.deleteDatabase(NAME)
+        migrationHelper.createDatabase(NAME, 3).use {
+            it.execSQL("INSERT INTO profile (id, name, isOnDialysis) VALUES (1, 'Ani', 1)")
+            it.execSQL("INSERT INTO activity_plans (accountId, activityType) VALUES (1, 'Senam')")
+        }
+        database = NutriDialDatabase.open(context, NAME)
+
+        val accountId = flowOf(1L)
+        assertEquals(
+            "Senam",
+            RoomActivityPlanRepository(database.activityPlanDao(), accountId)
+                .plans.first().single().activityType
+        )
+        val profiles = RoomProfileRepository(database.profileDao(), accountId)
+        val old = UserProfile("Ani", isOnDialysis = true)
+        assertEquals(old, profiles.profile.first())
+        val new = old.copy(
+            activityLevel = ActivityLevel.RARELY,
+            hasActivityRestriction = false,
+            reminderTime = LocalTime.of(23, 59)
+        )
+        profiles.save(new)
+        assertEquals(new, profiles.profile.first())
+    }
+
+    @Test
+    fun version2KeepsItsRecordsAndCanStorePlans() = runBlocking {
+        database.close()
+        context.deleteDatabase(NAME)
+        migrationHelper.createDatabase(NAME, 2).use {
+            it.execSQL(
+                "INSERT INTO activities (accountId, date, activityType, durationMinutes) " +
+                    "VALUES (2, 20000, 'Jalan', 15)"
+            )
+        }
+        database = NutriDialDatabase.open(context, NAME)
+
+        val accountId = flowOf(2L)
+        assertEquals(
+            15,
+            RoomActivityRepository(database.activityDao(), accountId)
+                .records.first().single().durationMinutes
+        )
+        val plans = RoomActivityPlanRepository(database.activityPlanDao(), accountId)
+        assertTrue(plans.plans.first().isEmpty())
+        plans.save(ActivityPlan(activityType = "Senam"))
+        assertEquals("Senam", plans.plans.first().single().activityType)
     }
 
     private companion object {

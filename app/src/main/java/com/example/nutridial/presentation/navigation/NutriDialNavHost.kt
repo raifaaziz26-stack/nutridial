@@ -1,5 +1,6 @@
 package com.example.nutridial.presentation.navigation
 
+import android.net.Uri
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -11,7 +12,12 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
 import com.example.nutridial.presentation.activity.ActivityEntryScreen
+import com.example.nutridial.presentation.activity.ActivityEntryViewModel.Companion.MINUTES_ARG
+import com.example.nutridial.presentation.activity.ActivityEntryViewModel.Companion.TYPE_ARG
+import com.example.nutridial.presentation.activity.ActivityScreen
+import com.example.nutridial.presentation.activity.PlanEntryScreen
 import com.example.nutridial.presentation.history.HistoryScreen
 import com.example.nutridial.presentation.home.HomeScreen
 import com.example.nutridial.presentation.product.ProductScreen
@@ -23,7 +29,10 @@ import com.example.nutridial.presentation.scan.ScanScreen
 
 private const val RESULT_ROUTE = "result"
 private const val PRODUCT_ROUTE = "product"
-private const val ACTIVITY_ENTRY_ROUTE = "activity/new"
+private const val ACTIVITY_ENTRY_PATH = "activity/new"
+private const val ACTIVITY_ENTRY_ROUTE =
+    "$ACTIVITY_ENTRY_PATH?$TYPE_ARG={$TYPE_ARG}&$MINUTES_ARG={$MINUTES_ARG}"
+private const val PLAN_ENTRY_ROUTE = "activity/plan/new"
 
 @Composable
 fun NutriDialNavHost(
@@ -35,7 +44,13 @@ fun NutriDialNavHost(
         navController.navigate("$RESULT_ROUTE/$id") { launchSingleTop = true }
     }
     val openActivityEntry: () -> Unit = {
-        navController.navigate(ACTIVITY_ENTRY_ROUTE) { launchSingleTop = true }
+        navController.navigate(ACTIVITY_ENTRY_PATH) { launchSingleTop = true }
+    }
+    val openPrefilledActivityEntry: (String, Int?) -> Unit = { type, minutes ->
+        // Users type the name themselves, so it can contain characters such as / or &.
+        val arguments = "$TYPE_ARG=${Uri.encode(type)}" +
+            minutes?.let { "&$MINUTES_ARG=$it" }.orEmpty()
+        navController.navigate("$ACTIVITY_ENTRY_PATH?$arguments") { launchSingleTop = true }
     }
 
     NavHost(
@@ -54,7 +69,10 @@ fun NutriDialNavHost(
             HomeScreen(
                 onScanClick = { navController.navigateToTopLevel(TopLevelDestination.SCAN) },
                 onResultClick = openResult,
-                onAddActivityClick = openActivityEntry
+                onAddActivityClick = openActivityEntry,
+                onRecommendationsClick = {
+                    navController.navigateToTopLevel(TopLevelDestination.ACTIVITY)
+                }
             )
         }
         composable(TopLevelDestination.SCAN.route) {
@@ -64,11 +82,33 @@ fun NutriDialNavHost(
                 }
             )
         }
+        composable(TopLevelDestination.ACTIVITY.route) {
+            ActivityScreen(
+                onAddActivityClick = openActivityEntry,
+                onAddPlanClick = {
+                    navController.navigate(PLAN_ENTRY_ROUTE) { launchSingleTop = true }
+                },
+                onRecordClick = openPrefilledActivityEntry,
+                onOpenProfileClick = {
+                    navController.navigateToTopLevel(TopLevelDestination.PROFILE)
+                }
+            )
+        }
         composable(TopLevelDestination.HISTORY.route) {
-            HistoryScreen(onResultClick = openResult, onAddActivityClick = openActivityEntry)
+            HistoryScreen(onResultClick = openResult)
         }
         composable(TopLevelDestination.PROFILE.route) { ProfileScreen(onSignOut) }
-        composable(ACTIVITY_ENTRY_ROUTE) {
+        composable(PLAN_ENTRY_ROUTE) {
+            PlanEntryScreen(
+                onDone = { navController.popBackStack(PLAN_ENTRY_ROUTE, inclusive = true) }
+            )
+        }
+        composable(
+            ACTIVITY_ENTRY_ROUTE,
+            arguments = listOf(TYPE_ARG, MINUTES_ARG).map { name ->
+                navArgument(name) { nullable = true }
+            }
+        ) {
             ActivityEntryScreen(
                 onDone = { navController.popBackStack(ACTIVITY_ENTRY_ROUTE, inclusive = true) }
             )

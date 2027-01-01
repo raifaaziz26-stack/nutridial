@@ -9,6 +9,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.espresso.Espresso.pressBack
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.nutridial.R
@@ -37,7 +38,10 @@ class NavigationTest {
         assertOnScreen(R.string.nav_scan, R.string.scan_intro)
 
         openTab(R.string.nav_history)
-        assertOnScreen(R.string.nav_history, R.string.history_tab_scans)
+        assertOnScreen(R.string.nav_history, R.string.history_intro)
+
+        openTab(R.string.nav_activity)
+        assertOnScreen(R.string.nav_activity, R.string.activity_intro)
 
         openTab(R.string.nav_profile)
         assertOnScreen(R.string.nav_profile, R.string.profile_name)
@@ -50,6 +54,21 @@ class NavigationTest {
     fun backFromAnyTabReturnsToHome() {
         openTab(R.string.nav_scan)
         openTab(R.string.nav_profile)
+        pressBack()
+        assertOnScreen(R.string.nav_home, R.string.home_intro)
+    }
+
+    @Test
+    fun homeLeadsToTheRecommendationAndBack() {
+        fun text(@StringRes id: Int) = composeRule.activity.getString(id)
+        composeRule.onNodeWithText(text(R.string.home_recommendations))
+            .performScrollTo().performClick()
+        assertOnScreen(R.string.nav_activity, R.string.activity_intro)
+
+        composeRule.onNodeWithText(text(R.string.activity_add)).performClick()
+        composeRule.onNodeWithText(text(R.string.activity_help)).assertExists()
+        pressBack()
+        assertOnScreen(R.string.nav_activity, R.string.activity_intro)
         pressBack()
         assertOnScreen(R.string.nav_home, R.string.home_intro)
     }
