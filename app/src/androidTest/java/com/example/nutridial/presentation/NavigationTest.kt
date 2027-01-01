@@ -29,7 +29,7 @@ class NavigationTest {
     @Test
     fun eachTabOpensItsScreen() {
         openTab(R.string.nav_scan)
-        assertOnScreen(R.string.nav_scan, R.string.scan_unavailable)
+        assertOnScreen(R.string.nav_scan, R.string.scan_intro)
 
         openTab(R.string.nav_history)
         assertOnScreen(R.string.nav_history, R.string.history_tab_scans)

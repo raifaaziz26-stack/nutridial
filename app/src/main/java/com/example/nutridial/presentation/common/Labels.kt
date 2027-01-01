@@ -61,6 +61,7 @@ private fun NutrientBasis.label(): String = stringResource(
     when (this) {
         NutrientBasis.PER_SERVING -> R.string.basis_per_serving
         NutrientBasis.PER_100G -> R.string.basis_per_100g
+        NutrientBasis.PER_100ML -> R.string.basis_per_100ml
         NutrientBasis.UNKNOWN -> R.string.basis_unknown
     }
 )

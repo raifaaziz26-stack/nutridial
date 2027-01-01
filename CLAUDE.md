@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 NutriDial is a native Android app (Kotlin, Jetpack Compose) that helps chronic kidney disease (CKD) patients look up packaged food by barcode, compare potassium/phosphorus/sodium against limits they enter themselves, and log physical activity. The UI language is Bahasa Indonesia.
 
-**Current state:** Phases 1 and 2 are done: four tabs (Beranda, Pindai, Riwayat, Profil) plus a result detail screen, each with UI state, running on labeled mock data. Not built yet: camera scanning and Open Food Facts (Phase 3), the comparison rules (Phase 4; mock results carry hardcoded statuses), and activity entry and persistent storage (Phase 5; the profile is kept in memory only). The specs in `docs/` (in Indonesian) are the source of truth; `docs/README.md` gives the reading order and `docs/Development-Roadmap.md` the phases.
+**Current state:** Phases 1 to 3 are done: four tabs (Beranda, Pindai, Riwayat, Profil), camera barcode scanning, and a product screen with live Open Food Facts data. Beranda, Riwayat and the result detail screen still run on labeled mock data. Not built yet: the comparison rules and phosphate keyword detection (Phase 4; mock results carry hardcoded statuses), and saving scans, activity entry and persistent storage (Phase 5; the profile is kept in memory only). The specs in `docs/` (in Indonesian) are the source of truth; `docs/README.md` gives the reading order and `docs/Development-Roadmap.md` the phases.
 
 ## Commands
 
@@ -51,6 +51,13 @@ How the code wires this up:
 - Limits are entered as whole milligrams only, because "1.500" is ambiguous in Indonesian.
 - No Figma design exists; the owner approved Material 3 with a fixed teal palette (no dynamic color).
 
+Open Food Facts specifics (`data/remote`):
+
+- The API version is pinned to v3.6 because its `nutrition.input_sets` name the source of every value. Only `packaging` and `manufacturer` sets are used. `aggregated_set` mixes in `estimate` values (potassium and phosphorus are often only estimates), so do not read from it.
+- The mapper converts to mg, prefers per-serving values, and returns a null amount for unknown units or bounds such as `<`.
+- Requests must send an identifying User-Agent with a contact (currently the GitHub repo URL). Product reads are limited to 15 per minute per IP.
+- kotlinx-serialization stays at 1.9.0 until Kotlin is upgraded; 1.10.0 and later need Kotlin 2.3. OkHttp stays on the 4.12 line that Retrofit 3.0.0 is built against.
+
 Scan flow: camera permission → barcode → ViewModel → use case → repository → Open Food Facts → DTO mapped to domain → analysis, if data and units allow → UI state.
 
 ## Domain rules
@@ -67,8 +74,8 @@ These are product and safety requirements, not preferences:
 
 ## Working agreement (from `docs/AI-Agent-Instructions.md`)
 
-- Items marked **TBD** in the docs are the owner's decisions; ask rather than pick. Still open: barcode library (ML Kit or ZXing), JSON (Kotlin Serialization or Moshi; navigation uses string routes until this is decided), local database (Room is proposed, not final). Do not add Firebase, Supabase, or another backend without approval.
-- Owner decisions from 2027-01-01, which override the TBDs in the docs: minSdk 26 and targetSdk 37; the first version supports per-serving limits only; data stays local with no login; manual constructor injection, no DI library.
+- Items marked **TBD** in the docs are the owner's decisions; ask rather than pick. Still open: local database (Room is proposed, not final) and the phosphate keyword list, which needs expert review. Do not add Firebase, Supabase, or another backend without approval.
+- Owner decisions from 2027-01-01, which override the TBDs in the docs: minSdk 26 and targetSdk 37; the first version supports per-serving limits only; data stays local with no login; manual constructor injection, no DI library; bundled ML Kit for scanning; Kotlin Serialization for JSON.
 - Before coding: state the roadmap phase, the files to be created or changed, and assumptions/unknowns. Wait for approval if an undecided architecture or product choice is involved.
 - After coding: summarize the changes, and report the build/test commands actually run with their real results, plus tests not run.
 - Label uncertain claims as CONFIRMED, INFERRED, UNKNOWN, or REQUIRES VERIFICATION. Check official documentation for dependency versions and the Open Food Facts API schema.

@@ -112,6 +112,14 @@ fun StatusLabel(status: AnalysisStatus) {
     Banner(status.iconRes, stringResource(status.labelRes), container, content)
 }
 
+@Composable
+fun LoadingIndicator() {
+    val loading = stringResource(R.string.loading)
+    Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
+        CircularProgressIndicator(Modifier.semantics { contentDescription = loading })
+    }
+}
+
 /** Shows the state's message, or [content] once there is data. */
 @Composable
 fun <T> StateContent(
@@ -120,12 +128,7 @@ fun <T> StateContent(
     content: @Composable (T) -> Unit
 ) {
     when (state) {
-        UiState.Loading -> {
-            val loading = stringResource(R.string.loading)
-            Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(Modifier.semantics { contentDescription = loading })
-            }
-        }
+        UiState.Loading -> LoadingIndicator()
         UiState.Empty -> Message(emptyRes)
         UiState.Error -> Message(R.string.error_loading)
         is UiState.Success -> content(state.data)

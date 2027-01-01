@@ -8,12 +8,15 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.example.nutridial.presentation.history.HistoryScreen
 import com.example.nutridial.presentation.home.HomeScreen
+import com.example.nutridial.presentation.product.ProductScreen
+import com.example.nutridial.presentation.product.ProductViewModel.Companion.BARCODE_ARG
 import com.example.nutridial.presentation.profile.ProfileScreen
 import com.example.nutridial.presentation.result.ScanResultScreen
 import com.example.nutridial.presentation.result.ScanResultViewModel.Companion.SCAN_ID_ARG
 import com.example.nutridial.presentation.scan.ScanScreen
 
 private const val RESULT_ROUTE = "result"
+private const val PRODUCT_ROUTE = "product"
 
 @Composable
 fun NutriDialNavHost(
@@ -37,13 +40,16 @@ fun NutriDialNavHost(
         }
         composable(TopLevelDestination.SCAN.route) {
             ScanScreen(
-                onViewSamplesClick = {
-                    navController.navigateToTopLevel(TopLevelDestination.HISTORY)
+                onBarcodeDetected = { barcode ->
+                    navController.navigate("$PRODUCT_ROUTE/$barcode") { launchSingleTop = true }
                 }
             )
         }
         composable(TopLevelDestination.HISTORY.route) { HistoryScreen(onResultClick = openResult) }
         composable(TopLevelDestination.PROFILE.route) { ProfileScreen() }
+        composable("$PRODUCT_ROUTE/{$BARCODE_ARG}") {
+            ProductScreen(onBackClick = { navController.popBackStack() })
+        }
         composable("$RESULT_ROUTE/{$SCAN_ID_ARG}") {
             ScanResultScreen(onBackClick = { navController.popBackStack() })
         }

@@ -21,6 +21,7 @@
     <string name="unit_g">g</string>
     <string name="basis_per_serving">per porsi</string>
     <string name="basis_per_100g">per 100 g</string>
+    <string name="basis_per_100ml">per 100 ml</string>
     <string name="basis_unknown">(basis tidak diketahui)</string>
 
     <string name="status_exceeds">Melebihi batas yang dimasukkan</string>
@@ -39,12 +40,18 @@
     <string name="home_latest_scan">Pemindaian terakhir</string>
     <string name="home_latest_activity">Aktivitas terakhir</string>
 
-    <string name="scan_unavailable">Pemindai kamera belum tersedia di versi ini.</string>
-    <string name="scan_tips_title">Cara memindai nanti</string>
+    <string name="scan_intro">Pindai barcode pada kemasan untuk melihat data nutrisinya. Kamera hanya dipakai untuk membaca barcode dan gambarnya tidak disimpan.</string>
+    <string name="scan_start">Mulai memindai</string>
+    <string name="scan_stop">Berhenti memindai</string>
+    <string name="scan_in_progress">Mencari barcode…</string>
+    <string name="scan_camera_description">Tampilan kamera</string>
+    <string name="scan_permission_denied">Izin kamera diperlukan untuk membaca barcode. Coba lagi, atau aktifkan izinnya di pengaturan aplikasi.</string>
+    <string name="scan_open_settings">Buka pengaturan</string>
+    <string name="scan_camera_failed">Kamera tidak dapat digunakan. Tutup aplikasi lain yang memakai kamera, lalu coba lagi.</string>
+    <string name="scan_tips_title">Cara memindai</string>
     <string name="scan_tip_position">1. Arahkan kamera ke barcode pada kemasan.</string>
     <string name="scan_tip_light">2. Pastikan cahaya cukup dan barcode tidak terlipat.</string>
     <string name="scan_tip_steady">3. Tahan ponsel sampai barcode terbaca.</string>
-    <string name="scan_view_samples">Lihat contoh hasil di Riwayat</string>
 
     <string name="history_tab_scans">Pemindaian</string>
     <string name="history_tab_activities">Aktivitas</string>
@@ -67,6 +74,18 @@
     <string name="result_ingredients_title">Komposisi</string>
     <string name="phosphate_detected">Kemungkinan bahan tambahan fosfat terdeteksi: %1$s. Ini hanya indikasi dari teks komposisi, bukan jumlah fosfor.</string>
     <string name="phosphate_not_detected">Tidak ada kata kunci bahan tambahan fosfat yang terdeteksi. Ini tidak memastikan produk bebas fosfat.</string>
+
+    <string name="retry">Coba lagi</string>
+    <string name="product_nutrients_title">Kandungan nutrisi</string>
+    <string name="product_comparison_pending">Perbandingan dengan batas Anda belum tersedia di versi ini.</string>
+    <string name="product_source_note">Data produk diisi oleh kontributor Open Food Facts (lisensi ODbL) dan bisa tidak lengkap atau keliru. Periksa kembali label kemasan.</string>
+    <string name="product_source_link">Lihat data di Open Food Facts</string>
+    <string name="product_last_updated">Data diperbarui: %1$s</string>
+    <string name="product_not_found">Produk tidak ditemukan di Open Food Facts.</string>
+    <string name="product_scan_another">Pindai produk lain</string>
+    <string name="product_offline">Tidak dapat terhubung ke Open Food Facts. Periksa koneksi internet Anda.</string>
+    <string name="product_rate_limited">Terlalu banyak permintaan. Tunggu sekitar satu menit, lalu coba lagi.</string>
+    <string name="product_service_failed">Open Food Facts sedang bermasalah. Coba lagi nanti.</string>
 
     <string name="profile_name">Nama</string>
     <string name="profile_limits_title">Batas nutrisi per porsi</string>

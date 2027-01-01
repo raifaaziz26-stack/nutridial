@@ -2,19 +2,14 @@ package com.example.nutridial.presentation.result
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.OutlinedCard
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -23,9 +18,11 @@ import com.example.nutridial.R
 import com.example.nutridial.domain.model.AnalysisStatus
 import com.example.nutridial.domain.model.NutrientAnalysis
 import com.example.nutridial.domain.model.ScanHistory
+import com.example.nutridial.presentation.common.DetailHeader
 import com.example.nutridial.presentation.common.Disclaimer
+import com.example.nutridial.presentation.common.LabeledText
+import com.example.nutridial.presentation.common.ProductSummary
 import com.example.nutridial.presentation.common.SampleDataBanner
-import com.example.nutridial.presentation.common.ScreenTitle
 import com.example.nutridial.presentation.common.ScrollingScreen
 import com.example.nutridial.presentation.common.SectionTitle
 import com.example.nutridial.presentation.common.StateContent
@@ -43,19 +40,17 @@ fun ScanResultScreen(
     val state by viewModel.scan.collectAsStateWithLifecycle()
 
     ScrollingScreen {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBackClick) {
-                Icon(
-                    painterResource(R.drawable.ic_back),
-                    contentDescription = stringResource(R.string.back)
-                )
-            }
-            ScreenTitle(stringResource(R.string.result_title))
-        }
+        DetailHeader(R.string.result_title, onBackClick)
         StateContent(state, R.string.result_not_found) { scan ->
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 SampleDataBanner()
-                ProductSummary(scan)
+                ProductSummary(
+                    name = scan.productName,
+                    brand = scan.brand,
+                    servingSize = scan.servingSize,
+                    barcode = scan.barcode,
+                    source = scan.source
+                )
                 SectionTitle(R.string.result_analysis_title)
                 scan.analyses.forEach { NutrientCard(it) }
                 SectionTitle(R.string.result_ingredients_title)
@@ -64,26 +59,6 @@ fun ScanResultScreen(
             }
         }
     }
-}
-
-@Composable
-private fun ProductSummary(scan: ScanHistory) {
-    val unavailable = stringResource(R.string.data_unavailable)
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(
-            scan.productName ?: stringResource(R.string.product_name_unavailable),
-            style = MaterialTheme.typography.titleLarge
-        )
-        LabeledText(R.string.result_brand, scan.brand ?: unavailable)
-        LabeledText(R.string.result_serving_size, scan.servingSize ?: unavailable)
-        LabeledText(R.string.result_barcode, scan.barcode)
-        LabeledText(R.string.result_source, scan.source)
-    }
-}
-
-@Composable
-private fun LabeledText(labelRes: Int, value: String) {
-    Text("${stringResource(labelRes)}: $value", style = MaterialTheme.typography.bodyLarge)
 }
 
 @Composable

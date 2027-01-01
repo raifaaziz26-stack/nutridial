@@ -6,7 +6,7 @@ enum class NutrientType { POTASSIUM, PHOSPHORUS, SODIUM }
 
 enum class NutrientUnit { MILLIGRAM, GRAM }
 
-enum class NutrientBasis { PER_SERVING, PER_100G, UNKNOWN }
+enum class NutrientBasis { PER_SERVING, PER_100G, PER_100ML, UNKNOWN }
 
 /** A null [amount] means the source has no value. It must never be treated as zero. */
 data class NutrientValue(
