@@ -20,6 +20,8 @@ private val Indonesian: Locale = Locale.forLanguageTag("id-ID")
 val DateFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMM uuuu", Indonesian)
 val DateTimeFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMM uuuu, HH.mm", Indonesian)
 
+val DayNameFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("EEE", Indonesian)
+
 fun formatNumber(value: Number): String = NumberFormat.getInstance(Indonesian).format(value)
 
 @get:StringRes

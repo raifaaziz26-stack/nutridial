@@ -1,5 +1,6 @@
 package com.example.nutridial.presentation
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.MaterialTheme
@@ -13,6 +14,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.nutridial.R
 import com.example.nutridial.presentation.auth.AuthScreen
 import com.example.nutridial.presentation.common.StateContent
+import com.example.nutridial.presentation.common.StatusBarBackground
 import com.example.nutridial.presentation.common.UiState
 import com.example.nutridial.presentation.profile.SetupScreen
 
@@ -28,15 +30,15 @@ fun NutriDialRoot(viewModel: SessionViewModel = viewModel(factory = SessionViewM
         return
     }
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Surface(
-            Modifier.safeDrawingPadding(),
-            color = MaterialTheme.colorScheme.background
-        ) {
-            when {
-                account != null -> SetupScreen(account.id, onFinished = viewModel::finishSetup)
-                state == UiState.Empty -> AuthScreen()
-                else -> StateContent(state, R.string.error_loading) {}
+        Box {
+            Box(Modifier.safeDrawingPadding()) {
+                when {
+                    account != null -> SetupScreen(account.id, onFinished = viewModel::finishSetup)
+                    state == UiState.Empty -> AuthScreen()
+                    else -> StateContent(state, R.string.error_loading) {}
+                }
             }
+            StatusBarBackground()
         }
     }
 }

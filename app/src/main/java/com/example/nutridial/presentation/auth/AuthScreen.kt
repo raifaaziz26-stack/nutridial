@@ -30,10 +30,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.nutridial.R
+import com.example.nutridial.presentation.common.AppCard
 import com.example.nutridial.presentation.common.Disclaimer
 import com.example.nutridial.presentation.common.FormField
+import com.example.nutridial.presentation.common.HeroHeader
 import com.example.nutridial.presentation.common.LoadingIndicator
-import com.example.nutridial.presentation.common.ScreenTitle
 import com.example.nutridial.presentation.common.ScrollingScreen
 
 private val AuthField.labelRes: Int
@@ -66,75 +67,86 @@ fun AuthScreen(viewModel: AuthViewModel = viewModel(factory = AuthViewModel.Fact
     val isRegistering = state.isRegistering
     BackHandler(enabled = isRegistering) { viewModel.showRegister(false) }
 
-    ScrollingScreen {
-        ScreenTitle(
-            stringResource(if (isRegistering) R.string.auth_register else R.string.auth_login_title)
-        )
-        Text(
-            stringResource(if (isRegistering) R.string.auth_register_help else R.string.home_intro),
-            style = MaterialTheme.typography.bodyLarge
-        )
-        val fields = if (isRegistering) {
-            AuthField.entries
-        } else {
-            listOf(AuthField.USERNAME, AuthField.PASSWORD)
-        }
-        fields.forEach { field ->
-            val isPassword = field == AuthField.PASSWORD || field == AuthField.CONFIRMATION
-            FormField(
-                value = state.values[field].orEmpty(),
-                onValueChange = { viewModel.onValueChange(field, it) },
-                label = stringResource(field.labelRes),
-                enabled = !state.isWorking,
-                error = if (field in state.invalidFields) stringResource(field.errorRes) else null,
-                keyboardType = if (isPassword) KeyboardType.Password else KeyboardType.Text,
-                visualTransformation = if (isPassword && !isPasswordVisible) {
-                    PasswordVisualTransformation()
-                } else {
-                    VisualTransformation.None
-                }
-            )
-        }
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp)
-                .toggleable(isPasswordVisible, role = Role.Checkbox) { isPasswordVisible = it },
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Checkbox(checked = isPasswordVisible, onCheckedChange = null)
-            Text(
-                stringResource(R.string.auth_show_password),
-                style = MaterialTheme.typography.bodyLarge
-            )
-        }
-        if (isRegistering) {
-            Text(
-                stringResource(R.string.auth_no_recovery),
-                style = MaterialTheme.typography.bodyLarge
-            )
-        }
-        state.failure?.let {
-            Text(
-                stringResource(it.messageRes),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
-            )
-        }
-        Button(
-            onClick = viewModel::submit,
-            enabled = !state.isWorking,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
-        ) {
-            Text(
+    ScrollingScreen(
+        hero = {
+            HeroHeader(
                 stringResource(
-                    if (isRegistering) R.string.auth_register_button else R.string.auth_login
+                    if (isRegistering) R.string.auth_register else R.string.auth_login_title
+                ),
+                showLogo = true
+            ) {
+                Text(
+                    stringResource(
+                        if (isRegistering) R.string.auth_register_help else R.string.home_intro
+                    ),
+                    style = MaterialTheme.typography.bodyLarge
                 )
-            )
+            }
         }
-        if (state.isWorking) LoadingIndicator()
+    ) {
+        AppCard {
+            val fields = if (isRegistering) {
+                AuthField.entries
+            } else {
+                listOf(AuthField.USERNAME, AuthField.PASSWORD)
+            }
+            fields.forEach { field ->
+                val isPassword = field == AuthField.PASSWORD || field == AuthField.CONFIRMATION
+                FormField(
+                    value = state.values[field].orEmpty(),
+                    onValueChange = { viewModel.onValueChange(field, it) },
+                    label = stringResource(field.labelRes),
+                    enabled = !state.isWorking,
+                    error = if (field in state.invalidFields) stringResource(field.errorRes) else null,
+                    keyboardType = if (isPassword) KeyboardType.Password else KeyboardType.Text,
+                    visualTransformation = if (isPassword && !isPasswordVisible) {
+                        PasswordVisualTransformation()
+                    } else {
+                        VisualTransformation.None
+                    }
+                )
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .toggleable(isPasswordVisible, role = Role.Checkbox) { isPasswordVisible = it },
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Checkbox(checked = isPasswordVisible, onCheckedChange = null)
+                Text(
+                    stringResource(R.string.auth_show_password),
+                    style = MaterialTheme.typography.bodyLarge
+                )
+            }
+            if (isRegistering) {
+                Text(
+                    stringResource(R.string.auth_no_recovery),
+                    style = MaterialTheme.typography.bodyLarge
+                )
+            }
+            state.failure?.let {
+                Text(
+                    stringResource(it.messageRes),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                )
+            }
+            Button(
+                onClick = viewModel::submit,
+                enabled = !state.isWorking,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
+            ) {
+                Text(
+                    stringResource(
+                        if (isRegistering) R.string.auth_register_button else R.string.auth_login
+                    )
+                )
+            }
+            if (state.isWorking) LoadingIndicator()
+        }
         TextButton(
             onClick = { viewModel.showRegister(!isRegistering) },
             enabled = !state.isWorking,

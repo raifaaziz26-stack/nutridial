@@ -48,9 +48,9 @@
     <string name="scan_open_settings">Buka pengaturan</string>
     <string name="scan_camera_failed">Kamera tidak dapat digunakan. Tutup aplikasi lain yang memakai kamera, lalu coba lagi.</string>
     <string name="scan_tips_title">Cara memindai</string>
-    <string name="scan_tip_position">1. Arahkan kamera ke barcode pada kemasan.</string>
-    <string name="scan_tip_light">2. Pastikan cahaya cukup dan barcode tidak terlipat.</string>
-    <string name="scan_tip_steady">3. Tahan ponsel sampai barcode terbaca.</string>
+    <string name="scan_tip_position">Arahkan kamera ke barcode pada kemasan.</string>
+    <string name="scan_tip_light">Pastikan cahaya cukup dan barcode tidak terlipat.</string>
+    <string name="scan_tip_steady">Tahan ponsel sampai barcode terbaca.</string>
 
     <string name="history_tab_scans">Pemindaian</string>
     <string name="history_tab_activities">Aktivitas</string>
@@ -66,7 +66,6 @@
     <string name="activity_steps_error">Isi angka bulat dari 0 sampai 200000, tanpa titik atau koma, atau kosongkan.</string>
     <string name="activity_date_label">Tanggal (HH/BB/TTTT)</string>
     <string name="activity_notes_label">Catatan (opsional)</string>
-    <string name="activity_summary_title">Ringkasan</string>
     <string name="activity_summary_today">Hari ini</string>
     <string name="activity_summary_week">7 hari terakhir</string>
     <string name="activity_total_minutes">%1$s menit</string>
@@ -84,8 +83,7 @@
     <string name="result_barcode">Barcode</string>
     <string name="result_source">Sumber data</string>
     <string name="result_analysis_title">Perbandingan dengan batas</string>
-    <string name="result_product_value">Kandungan</string>
-    <string name="result_converted_value">Dihitung dari ukuran porsi</string>
+    <string name="result_converted_from">Dihitung dari %1$s dan ukuran porsi.</string>
     <string name="result_limit">Batas</string>
     <string name="result_ingredients_title">Komposisi</string>
     <string name="phosphate_detected">Kemungkinan bahan tambahan fosfat terdeteksi: %1$s. Ini hanya indikasi dari teks komposisi, bukan jumlah fosfor.</string>
@@ -168,4 +166,12 @@
     <string name="kidney_stage_3b">3b</string>
     <string name="kidney_stage_4">4</string>
     <string name="kidney_stage_5">5</string>
+
+    <string name="home_greeting">Halo, %1$s</string>
+    <string name="activity_week_title">Menit aktivitas per hari</string>
+    <string name="chart_nutrient">Grafik: kandungan %1$s, batas %2$s.</string>
+    <string name="chart_limit_legend">Garis tegak: batas Anda, %1$s</string>
+    <string name="chart_day">%1$s %2$s menit</string>
+    <string name="chart_day_missing">%1$s tidak dicatat</string>
+    <string name="chart_week_legend">Tanda – berarti tidak ada catatan pada hari itu.</string>
 </resources>

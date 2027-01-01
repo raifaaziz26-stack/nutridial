@@ -5,15 +5,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
-import androidx.compose.material3.PrimaryTabRow
-import androidx.compose.material3.Tab
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,16 +29,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.nutridial.R
 import com.example.nutridial.domain.model.ActivityRecord
-import com.example.nutridial.domain.usecase.ActivitySummary
-import com.example.nutridial.domain.usecase.ActivityTotal
 import com.example.nutridial.presentation.common.ActivityCard
 import com.example.nutridial.presentation.common.AddActivityButton
 import com.example.nutridial.presentation.common.ConfirmDialog
-import com.example.nutridial.presentation.common.LabeledText
+import com.example.nutridial.presentation.common.HeroHeader
+import com.example.nutridial.presentation.common.LimitedFontScale
 import com.example.nutridial.presentation.common.ScanCard
-import com.example.nutridial.presentation.common.ScreenTitle
 import com.example.nutridial.presentation.common.StateContent
-import com.example.nutridial.presentation.common.formatNumber
+import com.example.nutridial.presentation.common.WeeklyActivityCard
 
 private val TabLabels = listOf(R.string.history_tab_scans, R.string.history_tab_activities)
 
@@ -67,14 +65,19 @@ fun HistoryScreen(
         )
     }
     Column(Modifier.fillMaxSize()) {
-        ScreenTitle(stringResource(R.string.nav_history), Modifier.padding(16.dp))
-        PrimaryTabRow(selectedTabIndex = selectedTab) {
+        HeroHeader(stringResource(R.string.nav_history))
+        SingleChoiceSegmentedButtonRow(
+            Modifier.fillMaxWidth().padding(start = 16.dp, top = 16.dp, end = 16.dp)
+        ) {
             TabLabels.forEachIndexed { index, label ->
-                Tab(
+                SegmentedButton(
                     selected = selectedTab == index,
                     onClick = { selectedTab = index },
-                    text = { Text(stringResource(label)) }
-                )
+                    shape = SegmentedButtonDefaults.itemShape(index, TabLabels.size),
+                    modifier = Modifier.heightIn(min = 52.dp)
+                ) {
+                    LimitedFontScale { Text(stringResource(label), maxLines = 1) }
+                }
             }
         }
         if (selectedTab == 0) {
@@ -92,7 +95,7 @@ fun HistoryScreen(
             )
             StateContent(activities, R.string.history_activities_empty) { history ->
                 RecordList {
-                    item { SummaryCard(history.summary) }
+                    item { WeeklyActivityCard(history.summary) }
                     items(history.records, key = { it.id }) { record ->
                         ActivityCard(record, onDeleteClick = { activityToDelete = record })
                     }
@@ -109,29 +112,4 @@ private fun RecordList(content: LazyListScope.() -> Unit) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
         content = content
     )
-}
-
-@Composable
-private fun SummaryCard(summary: ActivitySummary) {
-    OutlinedCard(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(
-                stringResource(R.string.activity_summary_title),
-                style = MaterialTheme.typography.titleMedium
-            )
-            LabeledText(R.string.activity_summary_today, summary.today.displayText())
-            LabeledText(R.string.activity_summary_week, summary.lastSevenDays.displayText())
-        }
-    }
-}
-
-@Composable
-private fun ActivityTotal.displayText(): String {
-    val steps = steps
-    val minutes = formatNumber(minutes)
-    return if (steps == null) {
-        stringResource(R.string.activity_total_minutes, minutes)
-    } else {
-        stringResource(R.string.activity_total_minutes_steps, minutes, formatNumber(steps))
-    }
 }

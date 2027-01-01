@@ -63,7 +63,9 @@ class ViewModelTest {
 
     @Test
     fun homeShowsNewestScanAndActivity() = runTest {
-        val viewModel = HomeViewModel(MockScanHistoryRepository(), MockActivityRepository())
+        val viewModel = HomeViewModel(
+            MockScanHistoryRepository(), MockActivityRepository(), InMemoryProfileRepository()
+        )
         assertEquals("contoh-1", (viewModel.latestScan.loaded() as UiState.Success).data.id)
         assertEquals("contoh-a", (viewModel.latestActivity.loaded() as UiState.Success).data.id)
     }

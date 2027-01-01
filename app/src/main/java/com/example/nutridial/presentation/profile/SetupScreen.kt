@@ -16,7 +16,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.nutridial.R
 import com.example.nutridial.presentation.common.Disclaimer
-import com.example.nutridial.presentation.common.ScreenTitle
+import com.example.nutridial.presentation.common.HeroHeader
 import com.example.nutridial.presentation.common.ScrollingScreen
 
 /** Shown once after registering. Everything on it is optional and can be changed in Profil. */
@@ -32,9 +32,13 @@ fun SetupScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(state.isSaved) { if (state.isSaved) onFinished() }
 
-    ScrollingScreen {
-        ScreenTitle(stringResource(R.string.setup_title))
-        Text(stringResource(R.string.setup_help), style = MaterialTheme.typography.bodyLarge)
+    ScrollingScreen(
+        hero = {
+            HeroHeader(stringResource(R.string.setup_title), showLogo = true) {
+                Text(stringResource(R.string.setup_help), style = MaterialTheme.typography.bodyLarge)
+            }
+        }
+    ) {
         OutlinedButton(onFinished, Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
             Text(stringResource(R.string.setup_skip))
         }

@@ -16,8 +16,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.nutridial.R
-import com.example.nutridial.presentation.common.DetailHeader
+import com.example.nutridial.presentation.common.AppCard
 import com.example.nutridial.presentation.common.FormField
+import com.example.nutridial.presentation.common.HeroHeader
 import com.example.nutridial.presentation.common.ScrollingScreen
 
 private val ActivityField.labelRes: Int
@@ -47,21 +48,31 @@ fun ActivityEntryScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(state.isSaved) { if (state.isSaved) onDone() }
 
-    ScrollingScreen(Modifier.imePadding()) {
-        DetailHeader(R.string.activity_add, onBackClick = onDone)
-        Text(stringResource(R.string.activity_help), style = MaterialTheme.typography.bodyLarge)
-        ActivityField.entries.forEach { field ->
-            FormField(
-                value = state.values[field].orEmpty(),
-                onValueChange = { viewModel.onValueChange(field, it) },
-                label = stringResource(field.labelRes),
-                error = field.errorRes?.takeIf { field in state.invalidFields }
-                    ?.let { stringResource(it) },
-                keyboardType = when (field) {
-                    ActivityField.DURATION, ActivityField.STEPS -> KeyboardType.Number
-                    else -> KeyboardType.Text
-                }
-            )
+    ScrollingScreen(
+        Modifier.imePadding(),
+        hero = {
+            HeroHeader(stringResource(R.string.activity_add), onBackClick = onDone) {
+                Text(
+                    stringResource(R.string.activity_help),
+                    style = MaterialTheme.typography.bodyLarge
+                )
+            }
+        }
+    ) {
+        AppCard {
+            ActivityField.entries.forEach { field ->
+                FormField(
+                    value = state.values[field].orEmpty(),
+                    onValueChange = { viewModel.onValueChange(field, it) },
+                    label = stringResource(field.labelRes),
+                    error = field.errorRes?.takeIf { field in state.invalidFields }
+                        ?.let { stringResource(it) },
+                    keyboardType = when (field) {
+                        ActivityField.DURATION, ActivityField.STEPS -> KeyboardType.Number
+                        else -> KeyboardType.Text
+                    }
+                )
+            }
         }
         Button(
             onClick = viewModel::save,

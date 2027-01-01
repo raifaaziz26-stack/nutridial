@@ -1,11 +1,14 @@
 package com.example.nutridial.presentation
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -16,6 +19,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.example.nutridial.presentation.common.LimitedFontScale
+import com.example.nutridial.presentation.common.StatusBarBackground
 import com.example.nutridial.presentation.navigation.NutriDialNavHost
 import com.example.nutridial.presentation.navigation.TopLevelDestination
 import com.example.nutridial.presentation.navigation.navigateToTopLevel
@@ -39,13 +44,16 @@ fun NutriDialApp(
             }
         }
     ) { innerPadding ->
-        NutriDialNavHost(
-            navController = navController,
-            onSignOut = onSignOut,
-            modifier = Modifier
-                .padding(innerPadding)
-                .consumeWindowInsets(innerPadding)
-        )
+        Box {
+            NutriDialNavHost(
+                navController = navController,
+                onSignOut = onSignOut,
+                modifier = Modifier
+                    .padding(innerPadding)
+                    .consumeWindowInsets(innerPadding)
+            )
+            StatusBarBackground()
+        }
     }
 }
 
@@ -54,7 +62,8 @@ private fun NutriDialNavigationBar(
     currentRoute: String?,
     onDestinationClick: (TopLevelDestination) -> Unit
 ) {
-    NavigationBar {
+    val colors = MaterialTheme.colorScheme
+    NavigationBar(containerColor = colors.surfaceContainerLow) {
         TopLevelDestination.entries.forEach { destination ->
             NavigationBarItem(
                 selected = currentRoute == destination.route,
@@ -66,7 +75,12 @@ private fun NutriDialNavigationBar(
                         contentDescription = null
                     )
                 },
-                label = { Text(stringResource(destination.labelRes)) }
+                label = { LimitedFontScale { Text(stringResource(destination.labelRes), maxLines = 1) } },
+                colors = NavigationBarItemDefaults.colors(
+                    selectedIconColor = colors.onPrimary,
+                    selectedTextColor = colors.primary,
+                    indicatorColor = colors.primary
+                )
             )
         }
     }

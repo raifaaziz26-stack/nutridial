@@ -20,14 +20,16 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.nutridial.R
 import com.example.nutridial.presentation.common.ConfirmDialog
 import com.example.nutridial.presentation.common.DateTimeFormat
-import com.example.nutridial.presentation.common.DetailHeader
 import com.example.nutridial.presentation.common.Disclaimer
+import com.example.nutridial.presentation.common.HeroHeader
 import com.example.nutridial.presentation.common.Ingredients
 import com.example.nutridial.presentation.common.NutrientCard
+import com.example.nutridial.presentation.common.ProductHero
 import com.example.nutridial.presentation.common.ProductSummary
 import com.example.nutridial.presentation.common.ScrollingScreen
 import com.example.nutridial.presentation.common.SectionTitle
 import com.example.nutridial.presentation.common.StateContent
+import com.example.nutridial.presentation.common.UiState
 
 @Composable
 fun ScanResultScreen(
@@ -50,12 +52,19 @@ fun ScanResultScreen(
         )
     }
 
-    ScrollingScreen {
-        DetailHeader(R.string.result_title, onBackClick)
+    val loaded = (state as? UiState.Success)?.data
+    ScrollingScreen(
+        hero = {
+            if (loaded == null) {
+                HeroHeader(stringResource(R.string.result_title), onBackClick = onBackClick)
+            } else {
+                ProductHero(loaded.productName, loaded.brand, onBackClick)
+            }
+        }
+    ) {
         StateContent(state, R.string.result_not_found) { scan ->
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 ProductSummary(
-                    name = scan.productName,
                     brand = scan.brand,
                     servingSize = scan.servingSize,
                     barcode = scan.barcode,

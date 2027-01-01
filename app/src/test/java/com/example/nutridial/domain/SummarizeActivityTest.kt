@@ -32,4 +32,13 @@ class SummarizeActivityTest {
         assertEquals(ActivityTotal(5, null), summarize(listOf(record(0, 5))).today)
         assertEquals(ActivityTotal(5, 0), summarize(listOf(record(0, 5, steps = 0))).today)
     }
+
+    @Test
+    fun daysAreOldestFirstAndUnrecordedOnesAreNull() {
+        val days = summarize(listOf(record(0, 10), record(0, 5), record(6, 20), record(7, 99)))
+            .minutesPerDay
+        assertEquals(listOf(20, null, null, null, null, null, 15), days.map { it.minutes })
+        assertEquals(today.minusDays(6), days.first().date)
+        assertEquals(today, days.last().date)
+    }
 }

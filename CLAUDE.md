@@ -49,7 +49,9 @@ How the code wires this up:
 - `NutriDialRoot` shows the login/register page, the data page for new accounts, or `NutriDialApp`, depending on the signed-in account.
 - Tabs are defined in `TopLevelDestination`; the bottom bar is hidden on any route not listed there.
 - Limits are entered as whole milligrams only, because "1.500" is ambiguous in Indonesian.
-- No Figma design exists; the owner approved Material 3 with a fixed teal palette (no dynamic color).
+- No Figma design exists. The owner chose the look (2027-01-02): bold teal-to-green headers, borderless rounded cards, Plus Jakarta Sans, Material 3 with fixed colors (no dynamic color). Red is only for exceeded limits and errors.
+- Build screens from `ScrollingScreen(hero = { HeroHeader(...) })` and `AppCard`. `HeroHeader` text is white in both themes, so check contrast (at least 4.5:1) when changing `HeroColors`.
+- Charts (`presentation/common/Charts.kt`) are drawn with Compose, without a library. `barLengths()` returns null unless a value was really compared, and days without a record are null, so missing data is never drawn as zero. Do not add target lines.
 
 Open Food Facts specifics (`data/remote`):
 

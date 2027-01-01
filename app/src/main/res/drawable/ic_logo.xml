@@ -1,0 +1,27 @@
+<!-- The launcher icon's dial and leaf, cropped for use inside the app. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="56dp"
+    android:height="56dp"
+    android:viewportWidth="56"
+    android:viewportHeight="56">
+    <group
+        android:translateX="-26"
+        android:translateY="-27">
+        <path
+            android:pathData="M38.4,69.6A22,22 0 1 1 69.6,69.6"
+            android:strokeWidth="6"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeLineCap="round" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M54,67C43.5,61 43.5,48 54,41C64.5,48 64.5,61 54,67z" />
+        <path
+            android:pathData="M54,64V51"
+            android:strokeWidth="2.5"
+            android:strokeColor="#FF00696B"
+            android:strokeLineCap="round" />
+        <path
+            android:fillColor="#FFC8F169"
+            android:pathData="M69.6,64.1a5.5,5.5 0 1 0 0.01,0z" />
+    </group>
+</vector>

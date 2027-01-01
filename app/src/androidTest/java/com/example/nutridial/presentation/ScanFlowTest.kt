@@ -6,7 +6,9 @@ import androidx.activity.ComponentActivity
 import androidx.annotation.StringRes
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -100,6 +102,15 @@ class ScanFlowTest {
                 .fetchSemanticsNodes().size
         )
         composeRule.onNodeWithText("6,42 mg per porsi", substring = true).assertExists()
+        // Only sodium was compared, so it is the only nutrient with a chart.
+        assertEquals(
+            1,
+            composeRule.onAllNodesWithContentDescription("Grafik", substring = true)
+                .fetchSemanticsNodes().size
+        )
+        composeRule.onNodeWithContentDescription(
+            "Grafik: kandungan 6,42 mg per porsi, batas 5 mg per porsi."
+        ).assertExists()
         composeRule.onNodeWithText("1,42 mg", substring = true).assertExists()
         composeRule.onNodeWithText(text(R.string.disclaimer)).performScrollTo().assertIsDisplayed()
     }

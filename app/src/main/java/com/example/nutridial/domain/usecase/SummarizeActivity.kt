@@ -6,7 +6,15 @@ import java.time.LocalDate
 /** [steps] is null when no record in the period has a step count. */
 data class ActivityTotal(val minutes: Int, val steps: Int?)
 
-data class ActivitySummary(val today: ActivityTotal, val lastSevenDays: ActivityTotal)
+/** [minutes] is null when nothing was recorded that day, which is not the same as zero. */
+data class DailyMinutes(val date: LocalDate, val minutes: Int?)
+
+data class ActivitySummary(
+    val today: ActivityTotal,
+    val lastSevenDays: ActivityTotal,
+    /** The last seven days, oldest first. */
+    val minutesPerDay: List<DailyMinutes>
+)
 
 /** Plain totals only. Activity is never rated or compared with a recommended amount. */
 class SummarizeActivity(private val today: () -> LocalDate = LocalDate::now) {
@@ -14,7 +22,12 @@ class SummarizeActivity(private val today: () -> LocalDate = LocalDate::now) {
         val today = today()
         return ActivitySummary(
             today = total(records.filter { it.date == today }),
-            lastSevenDays = total(records.filter { it.date in today.minusDays(6)..today })
+            lastSevenDays = total(records.filter { it.date in today.minusDays(6)..today }),
+            minutesPerDay = (6L downTo 0L).map { daysAgo ->
+                val date = today.minusDays(daysAgo)
+                val ofDay = records.filter { it.date == date }
+                DailyMinutes(date, if (ofDay.isEmpty()) null else total(ofDay).minutes)
+            }
         )
     }
 

@@ -28,12 +28,13 @@ import com.example.nutridial.R
 import com.example.nutridial.domain.model.Product
 import com.example.nutridial.domain.model.ProductLookup
 import com.example.nutridial.presentation.common.DateFormat
-import com.example.nutridial.presentation.common.DetailHeader
 import com.example.nutridial.presentation.common.Disclaimer
+import com.example.nutridial.presentation.common.HeroHeader
 import com.example.nutridial.presentation.common.Ingredients
 import com.example.nutridial.presentation.common.LabeledText
 import com.example.nutridial.presentation.common.LoadingIndicator
 import com.example.nutridial.presentation.common.NutrientCard
+import com.example.nutridial.presentation.common.ProductHero
 import com.example.nutridial.presentation.common.ProductSummary
 import com.example.nutridial.presentation.common.ScrollingScreen
 import com.example.nutridial.presentation.common.SectionTitle
@@ -49,8 +50,16 @@ fun ProductScreen(
 
 @Composable
 fun ProductContent(state: ProductUiState, onBackClick: () -> Unit, onRetryClick: () -> Unit) {
-    ScrollingScreen {
-        DetailHeader(R.string.result_title, onBackClick)
+    val product = (state.lookup as? ProductLookup.Found)?.product
+    ScrollingScreen(
+        hero = {
+            if (product == null) {
+                HeroHeader(stringResource(R.string.result_title), onBackClick = onBackClick)
+            } else {
+                ProductHero(product.name, product.brand, onBackClick)
+            }
+        }
+    ) {
         when (val lookup = state.lookup) {
             null -> LoadingIndicator()
             is ProductLookup.Found -> ProductDetails(lookup.product, state)
@@ -91,7 +100,6 @@ private fun RetryableFailure(messageRes: Int, barcode: String, onRetryClick: () 
 @Composable
 private fun ProductDetails(product: Product, state: ProductUiState) {
     ProductSummary(
-        name = product.name,
         brand = product.brand,
         servingSize = product.servingSize,
         barcode = product.barcode,

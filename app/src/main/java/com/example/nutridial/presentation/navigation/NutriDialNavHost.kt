@@ -1,5 +1,10 @@
 package com.example.nutridial.presentation.navigation
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -36,7 +41,14 @@ fun NutriDialNavHost(
     NavHost(
         navController = navController,
         startDestination = TopLevelDestination.HOME.route,
-        modifier = modifier
+        modifier = modifier,
+        // Short, and skipped when animations are turned off on the phone.
+        enterTransition = { fadeIn(tween(220)) + slideInVertically(tween(220)) { it / 24 } },
+        exitTransition = { fadeOut(tween(120)) },
+        popEnterTransition = { fadeIn(tween(220)) },
+        popExitTransition = {
+            fadeOut(tween(160)) + slideOutVertically(tween(160)) { it / 24 }
+        }
     ) {
         composable(TopLevelDestination.HOME.route) {
             HomeScreen(
