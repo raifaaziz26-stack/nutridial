@@ -3,20 +3,27 @@
 import android.app.Application
 import android.content.Context
 import com.example.nutridial.data.local.NutriDialDatabase
+import com.example.nutridial.data.local.RoomAccountRepository
 import com.example.nutridial.data.local.RoomActivityRepository
 import com.example.nutridial.data.local.RoomProfileRepository
 import com.example.nutridial.data.local.RoomScanHistoryRepository
 import com.example.nutridial.data.remote.OpenFoodFactsApi
 import com.example.nutridial.data.remote.OpenFoodFactsRepository
+import com.example.nutridial.domain.repository.AccountRepository
 import com.example.nutridial.domain.repository.ActivityRepository
-import com.example.nutridial.domain.repository.ProfileRepository
 import com.example.nutridial.domain.repository.ProductRepository
+import com.example.nutridial.domain.repository.ProfileRepository
 import com.example.nutridial.domain.repository.ScanHistoryRepository
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import okhttp3.HttpUrl.Companion.toHttpUrl
 
 /** Manual dependency injection: the one place that picks repository implementations. */
 class AppContainer(context: Context) {
     private val database = NutriDialDatabase.open(context)
+
+    val accountRepository: AccountRepository = RoomAccountRepository(database.accountDao())
+    private val accountId = accountRepository.current.map { it?.id }.distinctUntilChanged()
 
     val productRepository: ProductRepository by lazy {
         OpenFoodFactsRepository(
@@ -24,9 +31,11 @@ class AppContainer(context: Context) {
         )
     }
     val scanHistoryRepository: ScanHistoryRepository =
-        RoomScanHistoryRepository(database.scanDao())
-    val activityRepository: ActivityRepository = RoomActivityRepository(database.activityDao())
-    val profileRepository: ProfileRepository = RoomProfileRepository(database.profileDao())
+        RoomScanHistoryRepository(database.scanDao(), accountId)
+    val activityRepository: ActivityRepository =
+        RoomActivityRepository(database.activityDao(), accountId)
+    val profileRepository: ProfileRepository =
+        RoomProfileRepository(database.profileDao(), accountId)
 
     private companion object {
         /** Open Food Facts asks every app to identify itself and give a contact. */

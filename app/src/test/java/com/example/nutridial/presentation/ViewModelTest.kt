@@ -5,6 +5,7 @@ import com.example.nutridial.data.mock.InMemoryProfileRepository
 import com.example.nutridial.data.mock.MockActivityRepository
 import com.example.nutridial.data.mock.MockScanHistoryRepository
 import com.example.nutridial.domain.model.ActivityRecord
+import com.example.nutridial.domain.model.KidneyStage
 import com.example.nutridial.domain.model.NutrientBasis
 import com.example.nutridial.domain.model.NutrientType
 import com.example.nutridial.domain.model.NutrientUnit
@@ -17,6 +18,7 @@ import com.example.nutridial.presentation.activity.ActivityField
 import com.example.nutridial.presentation.common.UiState
 import com.example.nutridial.presentation.history.HistoryViewModel
 import com.example.nutridial.presentation.home.HomeViewModel
+import com.example.nutridial.presentation.profile.ProfileField
 import com.example.nutridial.presentation.profile.ProfileViewModel
 import com.example.nutridial.presentation.result.ScanResultViewModel
 import java.io.IOException
@@ -42,11 +44,13 @@ import org.junit.Test
 class ViewModelTest {
     private class FakeScans(override val history: Flow<List<ScanHistory>>) : ScanHistoryRepository {
         override suspend fun save(scan: ScanHistory) = error("unused")
+        override suspend fun delete(id: String) = error("unused")
     }
 
     private class FakeActivities(override val records: Flow<List<ActivityRecord>>) :
         ActivityRepository {
         override suspend fun save(record: ActivityRecord) = error("unused")
+        override suspend fun delete(id: String) = error("unused")
     }
 
     @Before
@@ -129,6 +133,60 @@ class ViewModelTest {
             viewModel.uiState.value.invalidFields
         )
         assertTrue(repository.records.value.isEmpty())
+    }
+
+    @Test
+    fun deletingRemovesOnlyThatRecord() = runTest {
+        val scans = MockScanHistoryRepository()
+        val activities = MockActivityRepository()
+        val scanCount = scans.history.value.size
+        val activityCount = activities.records.value.size
+
+        HistoryViewModel(scans, activities).deleteActivity("contoh-a")
+        assertEquals(activityCount - 1, activities.records.value.size)
+        assertTrue(activities.records.value.none { it.id == "contoh-a" })
+
+        var isDeleted = false
+        ScanResultViewModel(
+            SavedStateHandle(mapOf(ScanResultViewModel.SCAN_ID_ARG to "contoh-2")), scans
+        ).delete { isDeleted = true }
+        assertTrue(isDeleted)
+        assertEquals(scanCount - 1, scans.history.value.size)
+        assertTrue(scans.history.value.none { it.id == "contoh-2" })
+    }
+
+    @Test
+    fun optionalProfileDataIsSavedAndShownAgain() = runTest {
+        val repository = InMemoryProfileRepository()
+        ProfileViewModel(repository).run {
+            onValueChange(ProfileField.BIRTH_DATE, "17/08/1970")
+            onValueChange(ProfileField.WEIGHT, "62,5")
+            onValueChange(ProfileField.HEIGHT, "165")
+            onKidneyStageChange(KidneyStage.STAGE_3A)
+            onDialysisChange(false)
+            save()
+        }
+        val expected = UserProfile(
+            birthDate = LocalDate.of(1970, 8, 17),
+            weightKg = 62.5,
+            heightCm = 165,
+            kidneyStage = KidneyStage.STAGE_3A,
+            isOnDialysis = false
+        )
+        assertEquals(expected, repository.profile.value)
+        assertEquals("62,5", ProfileViewModel(repository).uiState.value.values[ProfileField.WEIGHT])
+    }
+
+    @Test
+    fun invalidOptionalProfileDataIsMarked() = runTest {
+        val repository = InMemoryProfileRepository()
+        val viewModel = ProfileViewModel(repository)
+        viewModel.onValueChange(ProfileField.BIRTH_DATE, "17/08/2970")
+        viewModel.onValueChange(ProfileField.WEIGHT, "1.500")
+        viewModel.onValueChange(ProfileField.HEIGHT, "1,65")
+        viewModel.save()
+        assertEquals(ProfileField.entries.toSet(), viewModel.uiState.value.invalidFields)
+        assertEquals(UserProfile(), repository.profile.value)
     }
 
     @Test

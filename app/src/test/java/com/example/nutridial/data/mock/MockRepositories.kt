@@ -14,6 +14,10 @@ class MockScanHistoryRepository(scans: List<ScanHistory> = MockData.scans) : Sca
     override suspend fun save(scan: ScanHistory) {
         history.value = listOf(scan) + history.value
     }
+
+    override suspend fun delete(id: String) {
+        history.value = history.value.filter { it.id != id }
+    }
 }
 
 class MockActivityRepository(
@@ -23,6 +27,10 @@ class MockActivityRepository(
 
     override suspend fun save(record: ActivityRecord) {
         records.value = listOf(record) + records.value
+    }
+
+    override suspend fun delete(id: String) {
+        records.value = records.value.filter { it.id != id }
     }
 }
 

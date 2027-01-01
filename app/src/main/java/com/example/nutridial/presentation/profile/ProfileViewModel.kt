@@ -4,14 +4,17 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.nutridial.domain.model.KidneyStage
 import com.example.nutridial.domain.model.NutrientBasis
 import com.example.nutridial.domain.model.NutrientType
 import com.example.nutridial.domain.model.NutrientUnit
 import com.example.nutridial.domain.model.UserNutritionLimit
 import com.example.nutridial.domain.model.UserProfile
 import com.example.nutridial.domain.repository.ProfileRepository
-import com.example.nutridial.domain.usecase.ParsePastDate
 import com.example.nutridial.domain.usecase.ParseNutritionLimit
+import com.example.nutridial.domain.usecase.ParsePastDate
+import com.example.nutridial.domain.usecase.ParseWeight
+import com.example.nutridial.domain.usecase.ParseWholeNumber
 import com.example.nutridial.domain.usecase.ParsedInput
 import com.example.nutridial.presentation.common.appContainer
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,22 +24,34 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+enum class ProfileField { BIRTH_DATE, WEIGHT, HEIGHT }
+
 data class ProfileUiState(
     val isLoading: Boolean = true,
     val name: String = "",
+    val values: Map<ProfileField, String> = emptyMap(),
+    val kidneyStage: KidneyStage? = null,
+    val isOnDialysis: Boolean? = null,
     val limits: Map<NutrientType, String> = emptyMap(),
     val guidanceDate: String = "",
     val sourceNote: String = "",
     val invalidLimits: Set<NutrientType> = emptySet(),
     val isDateInvalid: Boolean = false,
+    val invalidFields: Set<ProfileField> = emptySet(),
     val isSaved: Boolean = false
-)
+) {
+    val hasInvalidInput: Boolean
+        get() = invalidLimits.isNotEmpty() || isDateInvalid || invalidFields.isNotEmpty()
+}
 
 class ProfileViewModel(
     private val repository: ProfileRepository,
     private val parseLimit: ParseNutritionLimit = ParseNutritionLimit(),
     private val parseDate: ParsePastDate = ParsePastDate()
 ) : ViewModel() {
+    private val parseWeight = ParseWeight()
+    private val parseHeight = ParseWholeNumber(30..250)
+
     private val _uiState = MutableStateFlow(ProfileUiState())
     val uiState: StateFlow<ProfileUiState> = _uiState.asStateFlow()
 
@@ -45,6 +60,20 @@ class ProfileViewModel(
     }
 
     fun onNameChange(name: String) = _uiState.update { it.copy(name = name, isSaved = false) }
+
+    fun onValueChange(field: ProfileField, text: String) = _uiState.update {
+        it.copy(
+            values = it.values + (field to text),
+            invalidFields = it.invalidFields - field,
+            isSaved = false
+        )
+    }
+
+    fun onKidneyStageChange(stage: KidneyStage?) =
+        _uiState.update { it.copy(kidneyStage = stage, isSaved = false) }
+
+    fun onDialysisChange(isOnDialysis: Boolean?) =
+        _uiState.update { it.copy(isOnDialysis = isOnDialysis, isSaved = false) }
 
     fun onLimitChange(type: NutrientType, text: String) = _uiState.update {
         it.copy(
@@ -65,17 +94,31 @@ class ProfileViewModel(
         val limits = NutrientType.entries.associateWith { parseLimit(form.limits[it].orEmpty()) }
         val date = parseDate(form.guidanceDate)
         val invalidLimits = limits.filterValues { it == ParsedInput.Invalid }.keys
-        val isDateInvalid = date == ParsedInput.Invalid
+        val birthDate = parseDate(form.values[ProfileField.BIRTH_DATE].orEmpty())
+        val weight = parseWeight(form.values[ProfileField.WEIGHT].orEmpty())
+        val height = parseHeight(form.values[ProfileField.HEIGHT].orEmpty())
 
-        if (invalidLimits.isNotEmpty() || isDateInvalid) {
-            _uiState.update {
-                it.copy(invalidLimits = invalidLimits, isDateInvalid = isDateInvalid)
+        val checked = form.copy(
+            invalidLimits = invalidLimits,
+            isDateInvalid = date == ParsedInput.Invalid,
+            invalidFields = buildSet {
+                if (birthDate == ParsedInput.Invalid) add(ProfileField.BIRTH_DATE)
+                if (weight == ParsedInput.Invalid) add(ProfileField.WEIGHT)
+                if (height == ParsedInput.Invalid) add(ProfileField.HEIGHT)
             }
+        )
+        if (checked.hasInvalidInput) {
+            _uiState.value = checked
             return
         }
 
         val profile = UserProfile(
             name = form.name.trim(),
+            birthDate = birthDate.valueOrNull(),
+            weightKg = weight.valueOrNull(),
+            heightCm = height.valueOrNull(),
+            kidneyStage = form.kidneyStage,
+            isOnDialysis = form.isOnDialysis,
             limits = limits.mapNotNull { (type, input) ->
                 (input as? ParsedInput.Valid)?.let {
                     UserNutritionLimit(
@@ -83,7 +126,7 @@ class ProfileViewModel(
                         amount = it.value,
                         unit = NutrientUnit.MILLIGRAM,
                         basis = NutrientBasis.PER_SERVING,
-                        effectiveDate = (date as? ParsedInput.Valid)?.value,
+                        effectiveDate = date.valueOrNull(),
                         sourceNote = form.sourceNote.trim().ifEmpty { null }
                     )
                 }
@@ -95,9 +138,19 @@ class ProfileViewModel(
         }
     }
 
+    private fun <T : Any> ParsedInput<T>.valueOrNull(): T? = (this as? ParsedInput.Valid)?.value
+
     private fun UserProfile.toUiState() = ProfileUiState(
         isLoading = false,
         name = name,
+        values = mapOf(
+            ProfileField.BIRTH_DATE to birthDate?.format(ParsePastDate.FORMAT).orEmpty(),
+            ProfileField.WEIGHT to
+                weightKg?.toString()?.removeSuffix(".0")?.replace('.', ',').orEmpty(),
+            ProfileField.HEIGHT to heightCm?.toString().orEmpty()
+        ),
+        kidneyStage = kidneyStage,
+        isOnDialysis = isOnDialysis,
         limits = limits.associate { it.type to it.amount.toInt().toString() },
         guidanceDate = limits.firstOrNull()?.effectiveDate
             ?.format(ParsePastDate.FORMAT).orEmpty(),

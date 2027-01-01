@@ -15,14 +15,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedCard
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,6 +35,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.nutridial.R
@@ -176,7 +179,11 @@ fun ScanCard(scan: ScanHistory, onClick: () -> Unit, modifier: Modifier = Modifi
 }
 
 @Composable
-fun ActivityCard(record: ActivityRecord, modifier: Modifier = Modifier) {
+fun ActivityCard(
+    record: ActivityRecord,
+    modifier: Modifier = Modifier,
+    onDeleteClick: (() -> Unit)? = null
+) {
     OutlinedCard(modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(record.activityType, style = MaterialTheme.typography.titleMedium)
@@ -191,6 +198,19 @@ fun ActivityCard(record: ActivityRecord, modifier: Modifier = Modifier) {
                 style = MaterialTheme.typography.bodyLarge
             )
             record.notes?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+            if (onDeleteClick != null) {
+                // Screen readers need to know which of the cards the button belongs to.
+                val description = stringResource(R.string.activity_delete, record.activityType)
+                TextButton(
+                    onClick = onDeleteClick,
+                    modifier = Modifier
+                        .align(Alignment.End)
+                        .heightIn(min = 48.dp)
+                        .semantics { contentDescription = description }
+                ) {
+                    Text(stringResource(R.string.delete))
+                }
+            }
         }
     }
 }
@@ -202,6 +222,24 @@ fun AddActivityButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     }
 }
 
+/** Asks before doing something that cannot be undone easily. */
+@Composable
+fun ConfirmDialog(
+    title: String,
+    message: String,
+    confirmLabel: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = { Text(message, style = MaterialTheme.typography.bodyLarge) },
+        confirmButton = { TextButton(onConfirm) { Text(confirmLabel) } },
+        dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.cancel)) } }
+    )
+}
+
 @Composable
 fun FormField(
     value: String,
@@ -209,7 +247,8 @@ fun FormField(
     label: String,
     enabled: Boolean = true,
     error: String? = null,
-    keyboardType: KeyboardType = KeyboardType.Text
+    keyboardType: KeyboardType = KeyboardType.Text,
+    visualTransformation: VisualTransformation = VisualTransformation.None
 ) {
     OutlinedTextField(
         value = value,
@@ -218,6 +257,7 @@ fun FormField(
         enabled = enabled,
         isError = error != null,
         supportingText = error?.let { { Text(it) } },
+        visualTransformation = visualTransformation,
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
         singleLine = true,
         modifier = Modifier.fillMaxWidth()

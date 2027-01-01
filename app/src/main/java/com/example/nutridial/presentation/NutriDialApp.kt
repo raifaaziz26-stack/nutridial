@@ -21,7 +21,10 @@ import com.example.nutridial.presentation.navigation.TopLevelDestination
 import com.example.nutridial.presentation.navigation.navigateToTopLevel
 
 @Composable
-fun NutriDialApp(navController: NavHostController = rememberNavController()) {
+fun NutriDialApp(
+    navController: NavHostController = rememberNavController(),
+    onSignOut: () -> Unit = {}
+) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
 
@@ -38,6 +41,7 @@ fun NutriDialApp(navController: NavHostController = rememberNavController()) {
     ) { innerPadding ->
         NutriDialNavHost(
             navController = navController,
+            onSignOut = onSignOut,
             modifier = Modifier
                 .padding(innerPadding)
                 .consumeWindowInsets(innerPadding)

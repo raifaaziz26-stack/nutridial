@@ -1,6 +1,7 @@
 package com.example.nutridial.data.local
 
 import android.content.Context
+import androidx.room.AutoMigration
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Insert
@@ -19,11 +20,15 @@ import kotlinx.serialization.json.Json
 @Dao
 interface ScanDao {
     @Transaction
-    @Query("SELECT * FROM scans ORDER BY id DESC")
-    fun observeAll(): Flow<List<ScanWithNutrients>>
+    @Query("SELECT * FROM scans WHERE accountId = :accountId ORDER BY id DESC")
+    fun observeAll(accountId: Long): Flow<List<ScanWithNutrients>>
 
     @Insert
     suspend fun insert(scan: ScanEntity): Long
+
+    /** The stored nutrients go with it. */
+    @Query("DELETE FROM scans WHERE id = :id AND accountId = :accountId")
+    suspend fun delete(id: Long, accountId: Long)
 
     @Insert
     suspend fun insertNutrients(nutrients: List<ScanNutrientEntity>)
@@ -36,24 +41,27 @@ interface ScanDao {
 
 @Dao
 interface ActivityDao {
-    @Query("SELECT * FROM activities ORDER BY date DESC, id DESC")
-    fun observeAll(): Flow<List<ActivityEntity>>
+    @Query("SELECT * FROM activities WHERE accountId = :accountId ORDER BY date DESC, id DESC")
+    fun observeAll(accountId: Long): Flow<List<ActivityEntity>>
 
     @Insert
     suspend fun insert(activity: ActivityEntity)
+
+    @Query("DELETE FROM activities WHERE id = :id AND accountId = :accountId")
+    suspend fun delete(id: Long, accountId: Long)
 }
 
 @Dao
 interface ProfileDao {
     @Transaction
-    @Query("SELECT * FROM profile LIMIT 1")
-    fun observe(): Flow<ProfileWithLimits?>
+    @Query("SELECT * FROM profile WHERE id = :accountId")
+    fun observe(accountId: Long): Flow<ProfileWithLimits?>
 
     @Upsert
     suspend fun upsert(profile: ProfileEntity)
 
-    @Query("DELETE FROM profile_limits")
-    suspend fun deleteLimits()
+    @Query("DELETE FROM profile_limits WHERE profileId = :accountId")
+    suspend fun deleteLimits(accountId: Long)
 
     @Insert
     suspend fun insertLimits(limits: List<ProfileLimitEntity>)
@@ -61,7 +69,7 @@ interface ProfileDao {
     @Transaction
     suspend fun replace(profile: ProfileEntity, limits: List<ProfileLimitEntity>) {
         upsert(profile)
-        deleteLimits()
+        deleteLimits(profile.id)
         insertLimits(limits)
     }
 }
@@ -90,16 +98,19 @@ class Converters {
 /** When an entity changes, raise the version and add a migration: this is users' only copy. */
 @Database(
     entities = [
+        AccountEntity::class,
         ScanEntity::class,
         ScanNutrientEntity::class,
         ActivityEntity::class,
         ProfileEntity::class,
         ProfileLimitEntity::class
     ],
-    version = 1
+    version = 2,
+    autoMigrations = [AutoMigration(from = 1, to = 2)]
 )
 @TypeConverters(Converters::class)
 abstract class NutriDialDatabase : RoomDatabase() {
+    abstract fun accountDao(): AccountDao
     abstract fun scanDao(): ScanDao
     abstract fun activityDao(): ActivityDao
     abstract fun profileDao(): ProfileDao

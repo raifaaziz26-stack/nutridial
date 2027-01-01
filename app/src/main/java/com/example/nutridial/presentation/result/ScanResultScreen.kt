@@ -2,16 +2,23 @@ package com.example.nutridial.presentation.result
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.nutridial.R
+import com.example.nutridial.presentation.common.ConfirmDialog
 import com.example.nutridial.presentation.common.DateTimeFormat
 import com.example.nutridial.presentation.common.DetailHeader
 import com.example.nutridial.presentation.common.Disclaimer
@@ -28,6 +35,20 @@ fun ScanResultScreen(
     viewModel: ScanResultViewModel = viewModel(factory = ScanResultViewModel.Factory)
 ) {
     val state by viewModel.scan.collectAsStateWithLifecycle()
+
+    var isConfirmingDelete by remember { mutableStateOf(false) }
+    if (isConfirmingDelete) {
+        ConfirmDialog(
+            title = stringResource(R.string.result_delete),
+            message = stringResource(R.string.delete_warning),
+            confirmLabel = stringResource(R.string.delete),
+            onConfirm = {
+                isConfirmingDelete = false
+                viewModel.delete(onDeleted = onBackClick)
+            },
+            onDismiss = { isConfirmingDelete = false }
+        )
+    }
 
     ScrollingScreen {
         DetailHeader(R.string.result_title, onBackClick)
@@ -51,6 +72,12 @@ fun ScanResultScreen(
                 scan.analyses.forEach { NutrientCard(it) }
                 Ingredients(scan.ingredientsTexts, scan.phosphateKeywords)
                 Disclaimer()
+                OutlinedButton(
+                    onClick = { isConfirmingDelete = true },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                ) {
+                    Text(stringResource(R.string.result_delete))
+                }
             }
         }
     }

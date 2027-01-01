@@ -1,5 +1,6 @@
 package com.example.nutridial.presentation
 
+import androidx.activity.ComponentActivity
 import androidx.annotation.StringRes
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
@@ -10,8 +11,9 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.espresso.Espresso.pressBack
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.example.nutridial.MainActivity
 import com.example.nutridial.R
+import com.example.nutridial.ui.theme.NutriDialTheme
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -19,7 +21,10 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class NavigationTest {
     @get:Rule
-    val composeRule = createAndroidComposeRule<MainActivity>()
+    val composeRule = createAndroidComposeRule<ComponentActivity>()
+
+    @Before
+    fun showApp() = composeRule.setContent { NutriDialTheme { NutriDialApp() } }
 
     @Test
     fun startsOnHome() {
@@ -35,7 +40,7 @@ class NavigationTest {
         assertOnScreen(R.string.nav_history, R.string.history_tab_scans)
 
         openTab(R.string.nav_profile)
-        assertOnScreen(R.string.nav_profile, R.string.profile_limits_help)
+        assertOnScreen(R.string.nav_profile, R.string.profile_name)
 
         openTab(R.string.nav_home)
         assertOnScreen(R.string.nav_home, R.string.home_intro)

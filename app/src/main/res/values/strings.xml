@@ -115,4 +115,57 @@
     <string name="profile_save">Simpan</string>
     <string name="profile_saved">Tersimpan.</string>
     <string name="profile_not_saved">Belum tersimpan. Periksa isian yang ditandai.</string>
+
+    <string name="yes">Ya</string>
+    <string name="no">Tidak</string>
+    <string name="cancel">Batal</string>
+    <string name="delete">Hapus</string>
+    <string name="delete_warning">Data yang dihapus tidak dapat dikembalikan.</string>
+    <string name="result_delete">Hapus dari riwayat</string>
+    <string name="activity_delete">Hapus aktivitas %1$s</string>
+
+    <string name="auth_login_title">Masuk ke NutriDial</string>
+    <string name="auth_login">Masuk</string>
+    <string name="auth_register">Buat akun</string>
+    <string name="auth_register_button">Daftar</string>
+    <string name="auth_register_help">Akun ini hanya ada di ponsel ini dan tidak dikirim ke internet.</string>
+    <string name="auth_go_to_register">Belum punya akun? Daftar</string>
+    <string name="auth_go_to_login">Sudah punya akun? Masuk</string>
+    <string name="auth_username">Nama pengguna</string>
+    <string name="auth_password">Kata sandi</string>
+    <string name="auth_confirmation">Ulangi kata sandi</string>
+    <string name="auth_show_password">Tampilkan kata sandi</string>
+    <string name="auth_no_recovery">Ingat baik-baik kata sandi Anda. Kata sandi yang lupa tidak dapat dipulihkan, dan data di akun itu tidak dapat dibuka lagi.</string>
+    <string name="auth_name_error">Isi nama Anda.</string>
+    <string name="auth_username_error">Isi 3 sampai 30 karakter: huruf, angka, titik, atau garis bawah.</string>
+    <string name="auth_password_error">Isi 8 sampai 128 karakter.</string>
+    <string name="auth_confirmation_error">Kata sandi tidak sama.</string>
+    <string name="auth_username_taken">Nama pengguna ini sudah dipakai di ponsel ini.</string>
+    <string name="auth_wrong_credentials">Nama pengguna atau kata sandi salah.</string>
+    <string name="auth_sign_out">Keluar</string>
+    <string name="auth_sign_out_title">Keluar dari akun?</string>
+    <string name="auth_sign_out_warning">Data Anda tetap tersimpan di ponsel ini. Untuk membukanya lagi, Anda perlu nama pengguna dan kata sandi. Kata sandi yang lupa tidak dapat dipulihkan.</string>
+
+    <string name="setup_title">Isi data Anda</string>
+    <string name="setup_help">Semua isian boleh dikosongkan dan dapat diubah nanti di Profil.</string>
+    <string name="setup_skip">Lewati dulu</string>
+    <string name="setup_save">Simpan dan lanjut</string>
+
+    <string name="profile_personal_title">Data diri (opsional)</string>
+    <string name="profile_personal_help">Hanya untuk catatan Anda. Aplikasi tidak menghitung atau menilai apa pun dari data ini.</string>
+    <string name="profile_birth_date">Tanggal lahir (HH/BB/TTTT)</string>
+    <string name="profile_weight">Berat badan (kg)</string>
+    <string name="profile_weight_error">Isi angka dari 1 sampai 500, paling banyak satu angka di belakang koma. Contoh: 62,5</string>
+    <string name="profile_height">Tinggi badan (cm)</string>
+    <string name="profile_height_error">Isi angka bulat dari 30 sampai 250.</string>
+    <string name="profile_kidney_title">Kondisi ginjal (opsional)</string>
+    <string name="profile_kidney_help">Isi sesuai keterangan dokter Anda. Data ini hanya dicatat dan tidak dipakai untuk menentukan batas nutrisi.</string>
+    <string name="profile_kidney_stage">Stadium penyakit ginjal kronis</string>
+    <string name="profile_dialysis">Menjalani cuci darah (dialisis)</string>
+    <string name="kidney_stage_1">1</string>
+    <string name="kidney_stage_2">2</string>
+    <string name="kidney_stage_3a">3a</string>
+    <string name="kidney_stage_3b">3b</string>
+    <string name="kidney_stage_4">4</string>
+    <string name="kidney_stage_5">5</string>
 </resources>

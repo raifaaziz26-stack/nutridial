@@ -1,9 +1,12 @@
 package com.example.nutridial.data
 
 import android.content.Context
+import androidx.room.testing.MigrationTestHelper
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.nutridial.data.local.NutriDialDatabase
+import com.example.nutridial.data.local.PasswordHasher
+import com.example.nutridial.data.local.RoomAccountRepository
 import com.example.nutridial.data.local.RoomActivityRepository
 import com.example.nutridial.data.local.RoomProfileRepository
 import com.example.nutridial.data.local.RoomScanHistoryRepository
@@ -19,10 +22,15 @@ import com.example.nutridial.domain.usecase.AnalyzeNutrition
 import java.time.LocalDate
 import java.time.LocalDateTime
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -31,6 +39,11 @@ import org.junit.runner.RunWith
 class RoomRepositoriesTest {
     private val context: Context = InstrumentationRegistry.getInstrumentation().targetContext
     private lateinit var database: NutriDialDatabase
+
+    @get:Rule
+    val migrationHelper = MigrationTestHelper(
+        InstrumentationRegistry.getInstrumentation(), NutriDialDatabase::class.java
+    )
 
     @Before
     fun setUp() {
@@ -78,29 +91,29 @@ class RoomRepositoriesTest {
             analyses = AnalyzeNutrition()(nutrients, 85.0, limits)
         )
         val second = first.copy(productName = null, ingredientsTexts = emptyList())
-        RoomScanHistoryRepository(database.scanDao()).run {
+        RoomScanHistoryRepository(database.scanDao(), flowOf(1L)).run {
             save(first)
             save(second)
         }
         reopen()
 
-        val stored = RoomScanHistoryRepository(database.scanDao()).history.first()
+        val stored = RoomScanHistoryRepository(database.scanDao(), flowOf(1L)).history.first()
         assertEquals(listOf(second, first), stored.map { it.copy(id = first.id) })
         assertEquals(2, stored.map { it.id }.toSet().size)
     }
 
     @Test
     fun savingTheProfileReplacesOldLimits() = runBlocking {
-        RoomProfileRepository(database.profileDao()).run {
+        RoomProfileRepository(database.profileDao(), flowOf(1L)).run {
             assertEquals(UserProfile(), profile.first())
-            save(UserProfile("Ani", limits))
-            assertEquals(UserProfile("Ani", limits), profile.first())
-            save(UserProfile("Ani", limits.takeLast(1)))
+            save(UserProfile("Ani", limits = limits))
+            assertEquals(UserProfile("Ani", limits = limits), profile.first())
+            save(UserProfile("Ani", limits = limits.takeLast(1)))
         }
         reopen()
         assertEquals(
-            UserProfile("Ani", limits.takeLast(1)),
-            RoomProfileRepository(database.profileDao()).profile.first()
+            UserProfile("Ani", limits = limits.takeLast(1)),
+            RoomProfileRepository(database.profileDao(), flowOf(1L)).profile.first()
         )
     }
 
@@ -110,13 +123,87 @@ class RoomRepositoriesTest {
             date = LocalDate.of(2027, 1, 2), activityType = "Jalan", durationMinutes = 10, steps = 0
         )
         val yesterday = today.copy(date = today.date.minusDays(1), steps = null, notes = "Pagi")
-        RoomActivityRepository(database.activityDao()).run {
+        RoomActivityRepository(database.activityDao(), flowOf(1L)).run {
             save(today)
             save(yesterday)
         }
         reopen()
-        val stored = RoomActivityRepository(database.activityDao()).records.first()
+        val stored = RoomActivityRepository(database.activityDao(), flowOf(1L)).records.first()
         assertEquals(listOf(today, yesterday), stored.map { it.copy(id = today.id) })
+    }
+
+    @Test
+    fun accountsKeepTheirRecordsApart() = runBlocking {
+        val accounts = RoomAccountRepository(database.accountDao(), PasswordHasher(1_000))
+        val accountId = accounts.current.map { it?.id }
+        val activities = RoomActivityRepository(database.activityDao(), accountId)
+        val profiles = RoomProfileRepository(database.profileDao(), accountId)
+        val record = ActivityRecord(
+            date = LocalDate.of(2027, 1, 2), activityType = "Jalan", durationMinutes = 10
+        )
+
+        assertTrue(accounts.register("Ani", "ani", "rahasia 1"))
+        activities.save(record)
+        profiles.save(profiles.profile.first().copy(limits = limits))
+        val anisRecordId = activities.records.first().single().id
+
+        assertFalse(accounts.register("Lain", "ani", "rahasia 2"))
+        assertTrue(accounts.register("Budi", "budi", "rahasia 2"))
+        assertEquals(UserProfile("Budi"), profiles.profile.first())
+        assertTrue(activities.records.first().isEmpty())
+        activities.delete(anisRecordId)
+        profiles.save(UserProfile("Budi"))
+
+        accounts.signOut()
+        assertEquals(null, accounts.current.first())
+        assertTrue(activities.records.first().isEmpty())
+
+        assertFalse(accounts.signIn("ani", "rahasia 2"))
+        assertTrue(accounts.signIn("ani", "rahasia 1"))
+        reopen()
+        val reopened = RoomAccountRepository(database.accountDao())
+        assertEquals("ani", reopened.current.first()?.username)
+        val reopenedId = reopened.current.map { it?.id }
+        assertEquals(
+            anisRecordId,
+            RoomActivityRepository(database.activityDao(), reopenedId).records.first().single().id
+        )
+        assertEquals(
+            UserProfile("Ani", limits = limits),
+            RoomProfileRepository(database.profileDao(), reopenedId).profile.first()
+        )
+    }
+
+    @Test
+    fun firstAccountTakesOverRecordsFromVersion1() = runBlocking {
+        database.close()
+        context.deleteDatabase(NAME)
+        migrationHelper.createDatabase(NAME, 1).use {
+            it.execSQL("INSERT INTO activities (date, activityType, durationMinutes) VALUES (20000, 'Jalan', 15)")
+            it.execSQL(
+                "INSERT INTO scans (barcode, ingredientsTexts, phosphateKeywords, source, scannedAt) " +
+                    "VALUES ('3017620422003', '[]', '[]', 'Open Food Facts', '2027-01-01T10:00')"
+            )
+            it.execSQL("INSERT INTO profile (id, name) VALUES (1, 'Lama')")
+            it.execSQL(
+                "INSERT INTO profile_limits (profileId, type, amount, unit, basis) " +
+                    "VALUES (1, 'SODIUM', 500, 'MILLIGRAM', 'PER_SERVING')"
+            )
+        }
+        database = NutriDialDatabase.open(context, NAME)
+
+        val accounts = RoomAccountRepository(database.accountDao(), PasswordHasher(1_000))
+        assertTrue(accounts.register("Ani", "ani", "rahasia 1"))
+        val accountId = accounts.current.map { it?.id }
+        val profile = RoomProfileRepository(database.profileDao(), accountId).profile.first()
+        assertEquals("Ani", profile.name)
+        assertEquals(500.0, profile.limits.single().amount, 0.0)
+        assertEquals(1, RoomScanHistoryRepository(database.scanDao(), accountId).history.first().size)
+        assertEquals(
+            15,
+            RoomActivityRepository(database.activityDao(), accountId)
+                .records.first().single().durationMinutes
+        )
     }
 
     private companion object {

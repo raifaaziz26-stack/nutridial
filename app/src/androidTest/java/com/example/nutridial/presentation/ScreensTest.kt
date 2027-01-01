@@ -1,5 +1,6 @@
 package com.example.nutridial.presentation
 
+import androidx.activity.ComponentActivity
 import androidx.annotation.StringRes
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
@@ -13,8 +14,9 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.espresso.Espresso.closeSoftKeyboard
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.example.nutridial.MainActivity
 import com.example.nutridial.R
+import com.example.nutridial.ui.theme.NutriDialTheme
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -22,7 +24,10 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class ScreensTest {
     @get:Rule
-    val composeRule = createAndroidComposeRule<MainActivity>()
+    val composeRule = createAndroidComposeRule<ComponentActivity>()
+
+    @Before
+    fun showApp() = composeRule.setContent { NutriDialTheme { NutriDialApp() } }
 
     private fun text(@StringRes id: Int, vararg args: Any) =
         composeRule.activity.getString(id, *args)

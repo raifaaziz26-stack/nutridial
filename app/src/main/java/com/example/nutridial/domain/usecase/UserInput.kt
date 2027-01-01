@@ -40,6 +40,27 @@ class ParseNutritionLimit {
         }
 }
 
+/**
+ * Parses kilograms with at most one decimal. Comma and point both work here: with a single digit
+ * after it, a separator cannot be mistaken for a thousands separator.
+ */
+class ParseWeight {
+    operator fun invoke(input: String): ParsedInput<Double> {
+        val text = input.trim()
+        if (text.isEmpty()) return ParsedInput.Empty
+        val weight = text.takeIf(PATTERN::matches)?.replace(',', '.')?.toDouble()
+        return if (weight != null && weight in 1.0..500.0) {
+            ParsedInput.Valid(weight)
+        } else {
+            ParsedInput.Invalid
+        }
+    }
+
+    private companion object {
+        val PATTERN = Regex("[0-9]{1,3}([.,][0-9])?")
+    }
+}
+
 /** Parses the DD/MM/YYYY date, which cannot be in the future. */
 class ParsePastDate(private val today: () -> LocalDate = LocalDate::now) {
     operator fun invoke(input: String): ParsedInput<LocalDate> {

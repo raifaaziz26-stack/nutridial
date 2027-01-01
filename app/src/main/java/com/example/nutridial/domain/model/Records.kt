@@ -29,7 +29,16 @@ data class ActivityRecord(
     val notes: String? = null
 )
 
+/** CKD stage as told by the user's doctor. Recorded only; no rule or advice depends on it. */
+enum class KidneyStage { STAGE_1, STAGE_2, STAGE_3A, STAGE_3B, STAGE_4, STAGE_5 }
+
+/** Null means the user has not filled it in. */
 data class UserProfile(
     val name: String = "",
+    val birthDate: LocalDate? = null,
+    val weightKg: Double? = null,
+    val heightCm: Int? = null,
+    val kidneyStage: KidneyStage? = null,
+    val isOnDialysis: Boolean? = null,
     val limits: List<UserNutritionLimit> = emptyList()
 )

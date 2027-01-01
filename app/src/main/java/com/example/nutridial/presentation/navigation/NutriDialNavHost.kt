@@ -23,6 +23,7 @@ private const val ACTIVITY_ENTRY_ROUTE = "activity/new"
 @Composable
 fun NutriDialNavHost(
     navController: NavHostController,
+    onSignOut: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val openResult: (String) -> Unit = { id ->
@@ -54,7 +55,7 @@ fun NutriDialNavHost(
         composable(TopLevelDestination.HISTORY.route) {
             HistoryScreen(onResultClick = openResult, onAddActivityClick = openActivityEntry)
         }
-        composable(TopLevelDestination.PROFILE.route) { ProfileScreen() }
+        composable(TopLevelDestination.PROFILE.route) { ProfileScreen(onSignOut) }
         composable(ACTIVITY_ENTRY_ROUTE) {
             ActivityEntryScreen(
                 onDone = { navController.popBackStack(ACTIVITY_ENTRY_ROUTE, inclusive = true) }

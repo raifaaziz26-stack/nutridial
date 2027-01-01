@@ -1,5 +1,6 @@
 package com.example.nutridial.data.local
 
+import androidx.room.ColumnInfo
 import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.ForeignKey
@@ -7,6 +8,7 @@ import androidx.room.PrimaryKey
 import androidx.room.Relation
 import com.example.nutridial.domain.model.ActivityRecord
 import com.example.nutridial.domain.model.AnalysisStatus
+import com.example.nutridial.domain.model.KidneyStage
 import com.example.nutridial.domain.model.NutrientAnalysis
 import com.example.nutridial.domain.model.NutrientBasis
 import com.example.nutridial.domain.model.NutrientType
@@ -21,6 +23,7 @@ import java.time.LocalDateTime
 @Entity(tableName = "scans")
 data class ScanEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo(defaultValue = "1") val accountId: Long,
     val barcode: String,
     val productName: String?,
     val brand: String?,
@@ -68,6 +71,7 @@ data class ScanWithNutrients(
 @Entity(tableName = "activities")
 data class ActivityEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo(defaultValue = "1") val accountId: Long,
     val date: LocalDate,
     val activityType: String,
     val durationMinutes: Int,
@@ -75,13 +79,17 @@ data class ActivityEntity(
     val notes: String?
 )
 
-/** There is a single local profile, so the row always has [LOCAL_ID]. */
+/** The id is the id of the account that the profile belongs to. */
 @Entity(tableName = "profile")
-data class ProfileEntity(@PrimaryKey val id: Int = LOCAL_ID, val name: String) {
-    companion object {
-        const val LOCAL_ID = 1
-    }
-}
+data class ProfileEntity(
+    @PrimaryKey val id: Long,
+    val name: String,
+    val birthDate: LocalDate? = null,
+    val weightKg: Double? = null,
+    val heightCm: Int? = null,
+    val kidneyStage: KidneyStage? = null,
+    val isOnDialysis: Boolean? = null
+)
 
 @Entity(
     tableName = "profile_limits",
@@ -96,7 +104,7 @@ data class ProfileEntity(@PrimaryKey val id: Int = LOCAL_ID, val name: String) {
     ]
 )
 data class ProfileLimitEntity(
-    val profileId: Int = ProfileEntity.LOCAL_ID,
+    val profileId: Long,
     val type: NutrientType,
     val amount: Double,
     val unit: NutrientUnit,
@@ -111,7 +119,8 @@ data class ProfileWithLimits(
     val limits: List<ProfileLimitEntity>
 )
 
-fun ScanHistory.toEntity() = ScanEntity(
+fun ScanHistory.toEntity(accountId: Long) = ScanEntity(
+    accountId = accountId,
     barcode = barcode,
     productName = productName,
     brand = brand,
@@ -163,7 +172,8 @@ private fun NutrientValue.toStored(): StoredAmount? =
 
 private fun StoredAmount.toDomain(type: NutrientType) = NutrientValue(type, amount, unit, basis)
 
-fun ActivityRecord.toEntity() = ActivityEntity(
+fun ActivityRecord.toEntity(accountId: Long) = ActivityEntity(
+    accountId = accountId,
     date = date,
     activityType = activityType,
     durationMinutes = durationMinutes,
@@ -174,7 +184,18 @@ fun ActivityRecord.toEntity() = ActivityEntity(
 fun ActivityEntity.toDomain() =
     ActivityRecord(id.toString(), date, activityType, durationMinutes, steps, notes)
 
-fun UserNutritionLimit.toEntity() = ProfileLimitEntity(
+fun UserProfile.toEntity(accountId: Long) = ProfileEntity(
+    id = accountId,
+    name = name,
+    birthDate = birthDate,
+    weightKg = weightKg,
+    heightCm = heightCm,
+    kidneyStage = kidneyStage,
+    isOnDialysis = isOnDialysis
+)
+
+fun UserNutritionLimit.toEntity(accountId: Long) = ProfileLimitEntity(
+    profileId = accountId,
     type = type,
     amount = amount,
     unit = unit,
@@ -185,6 +206,11 @@ fun UserNutritionLimit.toEntity() = ProfileLimitEntity(
 
 fun ProfileWithLimits.toDomain() = UserProfile(
     name = profile.name,
+    birthDate = profile.birthDate,
+    weightKg = profile.weightKg,
+    heightCm = profile.heightCm,
+    kidneyStage = profile.kidneyStage,
+    isOnDialysis = profile.isOnDialysis,
     limits = limits.sortedBy { it.type }.map {
         UserNutritionLimit(it.type, it.amount, it.unit, it.basis, it.effectiveDate, it.sourceNote)
     }
