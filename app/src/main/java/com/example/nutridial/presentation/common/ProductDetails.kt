@@ -99,14 +99,25 @@ private fun NutrientAnalysis.explanation(): String = when (status) {
     AnalysisStatus.NOT_COMPARABLE -> stringResource(R.string.explain_not_comparable)
 }
 
+/** Ingredient texts with the phosphate note, or "not available" when there are none. */
 @Composable
-fun PhosphateNote(matches: List<String>) {
+fun Ingredients(texts: List<String>, phosphateMatches: List<String>) {
+    SectionTitle(R.string.result_ingredients_title)
+    if (texts.isEmpty()) {
+        Text(stringResource(R.string.data_unavailable), style = MaterialTheme.typography.bodyLarge)
+        return
+    }
     Text(
-        if (matches.isEmpty()) {
+        if (phosphateMatches.isEmpty()) {
             stringResource(R.string.phosphate_not_detected)
         } else {
-            stringResource(R.string.phosphate_detected, matches.joinToString())
+            stringResource(R.string.phosphate_detected, phosphateMatches.joinToString())
         },
         style = MaterialTheme.typography.bodyMedium
     )
+    Text(
+        stringResource(R.string.phosphate_unreviewed),
+        style = MaterialTheme.typography.bodyMedium
+    )
+    texts.forEach { Text(it, style = MaterialTheme.typography.bodyLarge) }
 }

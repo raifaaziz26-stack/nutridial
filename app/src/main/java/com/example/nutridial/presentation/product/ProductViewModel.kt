@@ -7,18 +7,25 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.nutridial.domain.model.NutrientAnalysis
+import com.example.nutridial.domain.model.Product
 import com.example.nutridial.domain.model.ProductLookup
+import com.example.nutridial.domain.model.ScanHistory
 import com.example.nutridial.domain.repository.ProductRepository
 import com.example.nutridial.domain.repository.ProfileRepository
+import com.example.nutridial.domain.repository.ScanHistoryRepository
 import com.example.nutridial.domain.usecase.AnalyzeNutrition
 import com.example.nutridial.domain.usecase.DetectPhosphateAdditives
 import com.example.nutridial.presentation.common.appContainer
+import java.time.LocalDateTime
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 data class ProductUiState(
     val barcode: String,
@@ -29,9 +36,10 @@ data class ProductUiState(
 )
 
 class ProductViewModel(
-    savedStateHandle: SavedStateHandle,
+    private val savedStateHandle: SavedStateHandle,
     private val repository: ProductRepository,
-    profileRepository: ProfileRepository,
+    private val profileRepository: ProfileRepository,
+    private val scanHistoryRepository: ScanHistoryRepository,
     private val analyzeNutrition: AnalyzeNutrition = AnalyzeNutrition(),
     private val detectPhosphates: DetectPhosphateAdditives = DetectPhosphateAdditives()
 ) : ViewModel() {
@@ -68,18 +76,50 @@ class ProductViewModel(
 
     private fun load() {
         lookup.value = null
-        viewModelScope.launch { lookup.value = repository.findByBarcode(barcode) }
+        viewModelScope.launch {
+            val result = repository.findByBarcode(barcode)
+            lookup.value = result
+            if (result is ProductLookup.Found) saveToHistory(result.product)
+        }
+    }
+
+    /** Saves each scan once, even if the system recreates this screen and loads it again. */
+    private suspend fun saveToHistory(product: Product) {
+        if (savedStateHandle.get<Boolean>(SAVED_KEY) == true) return
+        savedStateHandle[SAVED_KEY] = true
+        // Leaving the screen quickly should not lose the scan.
+        withContext(NonCancellable) {
+            scanHistoryRepository.save(
+                ScanHistory(
+                    barcode = product.barcode,
+                    productName = product.name,
+                    brand = product.brand,
+                    servingSize = product.servingSize,
+                    ingredientsTexts = product.ingredientsTexts,
+                    phosphateKeywords = detectPhosphates(product.ingredientsTexts),
+                    source = product.source,
+                    scannedAt = LocalDateTime.now(),
+                    analyses = analyzeNutrition(
+                        product.nutrients,
+                        product.servingGrams,
+                        profileRepository.profile.first().limits
+                    )
+                )
+            )
+        }
     }
 
     companion object {
         const val BARCODE_ARG = "barcode"
+        private const val SAVED_KEY = "savedToHistory"
 
         val Factory = viewModelFactory {
             initializer {
                 ProductViewModel(
                     createSavedStateHandle(),
                     appContainer.productRepository,
-                    appContainer.profileRepository
+                    appContainer.profileRepository,
+                    appContainer.scanHistoryRepository
                 )
             }
         }

@@ -6,6 +6,7 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import com.example.nutridial.presentation.activity.ActivityEntryScreen
 import com.example.nutridial.presentation.history.HistoryScreen
 import com.example.nutridial.presentation.home.HomeScreen
 import com.example.nutridial.presentation.product.ProductScreen
@@ -17,6 +18,7 @@ import com.example.nutridial.presentation.scan.ScanScreen
 
 private const val RESULT_ROUTE = "result"
 private const val PRODUCT_ROUTE = "product"
+private const val ACTIVITY_ENTRY_ROUTE = "activity/new"
 
 @Composable
 fun NutriDialNavHost(
@@ -25,6 +27,9 @@ fun NutriDialNavHost(
 ) {
     val openResult: (String) -> Unit = { id ->
         navController.navigate("$RESULT_ROUTE/$id") { launchSingleTop = true }
+    }
+    val openActivityEntry: () -> Unit = {
+        navController.navigate(ACTIVITY_ENTRY_ROUTE) { launchSingleTop = true }
     }
 
     NavHost(
@@ -35,7 +40,8 @@ fun NutriDialNavHost(
         composable(TopLevelDestination.HOME.route) {
             HomeScreen(
                 onScanClick = { navController.navigateToTopLevel(TopLevelDestination.SCAN) },
-                onResultClick = openResult
+                onResultClick = openResult,
+                onAddActivityClick = openActivityEntry
             )
         }
         composable(TopLevelDestination.SCAN.route) {
@@ -45,8 +51,15 @@ fun NutriDialNavHost(
                 }
             )
         }
-        composable(TopLevelDestination.HISTORY.route) { HistoryScreen(onResultClick = openResult) }
+        composable(TopLevelDestination.HISTORY.route) {
+            HistoryScreen(onResultClick = openResult, onAddActivityClick = openActivityEntry)
+        }
         composable(TopLevelDestination.PROFILE.route) { ProfileScreen() }
+        composable(ACTIVITY_ENTRY_ROUTE) {
+            ActivityEntryScreen(
+                onDone = { navController.popBackStack(ACTIVITY_ENTRY_ROUTE, inclusive = true) }
+            )
+        }
         composable("$PRODUCT_ROUTE/{$BARCODE_ARG}") {
             ProductScreen(onBackClick = { navController.popBackStack() })
         }

@@ -17,8 +17,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.nutridial.R
 import com.example.nutridial.presentation.common.ActivityCard
+import com.example.nutridial.presentation.common.AddActivityButton
 import com.example.nutridial.presentation.common.Disclaimer
-import com.example.nutridial.presentation.common.SampleDataBanner
 import com.example.nutridial.presentation.common.ScanCard
 import com.example.nutridial.presentation.common.ScreenTitle
 import com.example.nutridial.presentation.common.ScrollingScreen
@@ -29,6 +29,7 @@ import com.example.nutridial.presentation.common.StateContent
 fun HomeScreen(
     onScanClick: () -> Unit,
     onResultClick: (String) -> Unit,
+    onAddActivityClick: () -> Unit,
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory)
 ) {
     val latestScan by viewModel.latestScan.collectAsStateWithLifecycle()
@@ -41,13 +42,13 @@ fun HomeScreen(
             Icon(painterResource(R.drawable.ic_scan), contentDescription = null)
             Text(stringResource(R.string.home_scan_button), Modifier.padding(start = 8.dp))
         }
-        SampleDataBanner()
         SectionTitle(R.string.home_latest_scan)
         StateContent(latestScan, R.string.history_scans_empty) { scan ->
             ScanCard(scan, onClick = { onResultClick(scan.id) })
         }
         SectionTitle(R.string.home_latest_activity)
         StateContent(latestActivity, R.string.history_activities_empty) { ActivityCard(it) }
+        AddActivityButton(onAddActivityClick)
         Disclaimer()
     }
 }

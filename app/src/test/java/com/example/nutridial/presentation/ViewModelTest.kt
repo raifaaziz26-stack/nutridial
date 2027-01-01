@@ -12,12 +12,15 @@ import com.example.nutridial.domain.model.ScanHistory
 import com.example.nutridial.domain.model.UserProfile
 import com.example.nutridial.domain.repository.ActivityRepository
 import com.example.nutridial.domain.repository.ScanHistoryRepository
+import com.example.nutridial.presentation.activity.ActivityEntryViewModel
+import com.example.nutridial.presentation.activity.ActivityField
 import com.example.nutridial.presentation.common.UiState
 import com.example.nutridial.presentation.history.HistoryViewModel
 import com.example.nutridial.presentation.home.HomeViewModel
 import com.example.nutridial.presentation.profile.ProfileViewModel
 import com.example.nutridial.presentation.result.ScanResultViewModel
 import java.io.IOException
+import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -37,9 +40,14 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ViewModelTest {
-    private class FakeScans(override val history: Flow<List<ScanHistory>>) : ScanHistoryRepository
+    private class FakeScans(override val history: Flow<List<ScanHistory>>) : ScanHistoryRepository {
+        override suspend fun save(scan: ScanHistory) = error("unused")
+    }
+
     private class FakeActivities(override val records: Flow<List<ActivityRecord>>) :
-        ActivityRepository
+        ActivityRepository {
+        override suspend fun save(record: ActivityRecord) = error("unused")
+    }
 
     @Before
     fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -84,6 +92,43 @@ class ViewModelTest {
         )
         assertEquals("contoh-2", (viewModel("contoh-2").scan.loaded() as UiState.Success).data.id)
         assertEquals(UiState.Empty, viewModel("unknown").scan.loaded())
+    }
+
+    @Test
+    fun validActivityIsSaved() {
+        val repository = MockActivityRepository(emptyList())
+        val viewModel = ActivityEntryViewModel(repository) { LocalDate.of(2027, 1, 2) }
+        assertEquals("02/01/2027", viewModel.uiState.value.values[ActivityField.DATE])
+        viewModel.onValueChange(ActivityField.TYPE, " Jalan kaki ")
+        viewModel.onValueChange(ActivityField.DURATION, "20")
+        viewModel.save()
+        viewModel.save()
+
+        assertTrue(viewModel.uiState.value.isSaved)
+        val expected = ActivityRecord(
+            date = LocalDate.of(2027, 1, 2),
+            activityType = "Jalan kaki",
+            durationMinutes = 20
+        )
+        assertEquals(listOf(expected), repository.records.value)
+    }
+
+    @Test
+    fun invalidActivityIsMarkedAndNotSaved() {
+        val repository = MockActivityRepository(emptyList())
+        val viewModel = ActivityEntryViewModel(repository) { LocalDate.of(2027, 1, 2) }
+        viewModel.onValueChange(ActivityField.DURATION, "1441")
+        viewModel.onValueChange(ActivityField.STEPS, "1.000")
+        viewModel.onValueChange(ActivityField.DATE, "03/01/2027")
+        viewModel.save()
+
+        assertEquals(
+            setOf(
+                ActivityField.TYPE, ActivityField.DURATION, ActivityField.STEPS, ActivityField.DATE
+            ),
+            viewModel.uiState.value.invalidFields
+        )
+        assertTrue(repository.records.value.isEmpty())
     }
 
     @Test

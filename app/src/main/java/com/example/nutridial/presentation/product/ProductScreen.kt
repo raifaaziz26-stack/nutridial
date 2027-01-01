@@ -30,10 +30,10 @@ import com.example.nutridial.domain.model.ProductLookup
 import com.example.nutridial.presentation.common.DateFormat
 import com.example.nutridial.presentation.common.DetailHeader
 import com.example.nutridial.presentation.common.Disclaimer
+import com.example.nutridial.presentation.common.Ingredients
 import com.example.nutridial.presentation.common.LabeledText
 import com.example.nutridial.presentation.common.LoadingIndicator
 import com.example.nutridial.presentation.common.NutrientCard
-import com.example.nutridial.presentation.common.PhosphateNote
 import com.example.nutridial.presentation.common.ProductSummary
 import com.example.nutridial.presentation.common.ScrollingScreen
 import com.example.nutridial.presentation.common.SectionTitle
@@ -99,19 +99,7 @@ private fun ProductDetails(product: Product, state: ProductUiState) {
     )
     SectionTitle(R.string.result_analysis_title)
     state.analyses.forEach { NutrientCard(it) }
-    SectionTitle(R.string.result_ingredients_title)
-    if (product.ingredientsTexts.isEmpty()) {
-        Text(stringResource(R.string.data_unavailable), style = MaterialTheme.typography.bodyLarge)
-    } else {
-        PhosphateNote(state.phosphateAdditives)
-        Text(
-            stringResource(R.string.phosphate_unreviewed),
-            style = MaterialTheme.typography.bodyMedium
-        )
-        product.ingredientsTexts.forEach {
-            Text(it, style = MaterialTheme.typography.bodyLarge)
-        }
-    }
+    Ingredients(product.ingredientsTexts, state.phosphateAdditives)
     SourceNote(product)
     Disclaimer()
 }

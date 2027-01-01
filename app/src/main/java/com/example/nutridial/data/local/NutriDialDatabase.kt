@@ -1,0 +1,111 @@
+package com.example.nutridial.data.local
+
+import android.content.Context
+import androidx.room.Dao
+import androidx.room.Database
+import androidx.room.Insert
+import androidx.room.Query
+import androidx.room.Room
+import androidx.room.RoomDatabase
+import androidx.room.Transaction
+import androidx.room.TypeConverter
+import androidx.room.TypeConverters
+import androidx.room.Upsert
+import java.time.LocalDate
+import java.time.LocalDateTime
+import kotlinx.coroutines.flow.Flow
+import kotlinx.serialization.json.Json
+
+@Dao
+interface ScanDao {
+    @Transaction
+    @Query("SELECT * FROM scans ORDER BY id DESC")
+    fun observeAll(): Flow<List<ScanWithNutrients>>
+
+    @Insert
+    suspend fun insert(scan: ScanEntity): Long
+
+    @Insert
+    suspend fun insertNutrients(nutrients: List<ScanNutrientEntity>)
+
+    @Transaction
+    suspend fun insert(scan: ScanEntity, nutrients: (Long) -> List<ScanNutrientEntity>) {
+        insertNutrients(nutrients(insert(scan)))
+    }
+}
+
+@Dao
+interface ActivityDao {
+    @Query("SELECT * FROM activities ORDER BY date DESC, id DESC")
+    fun observeAll(): Flow<List<ActivityEntity>>
+
+    @Insert
+    suspend fun insert(activity: ActivityEntity)
+}
+
+@Dao
+interface ProfileDao {
+    @Transaction
+    @Query("SELECT * FROM profile LIMIT 1")
+    fun observe(): Flow<ProfileWithLimits?>
+
+    @Upsert
+    suspend fun upsert(profile: ProfileEntity)
+
+    @Query("DELETE FROM profile_limits")
+    suspend fun deleteLimits()
+
+    @Insert
+    suspend fun insertLimits(limits: List<ProfileLimitEntity>)
+
+    @Transaction
+    suspend fun replace(profile: ProfileEntity, limits: List<ProfileLimitEntity>) {
+        upsert(profile)
+        deleteLimits()
+        insertLimits(limits)
+    }
+}
+
+class Converters {
+    @TypeConverter
+    fun dateToEpochDay(date: LocalDate?): Long? = date?.toEpochDay()
+
+    @TypeConverter
+    fun epochDayToDate(day: Long?): LocalDate? = day?.let(LocalDate::ofEpochDay)
+
+    /** Kept as local wall-clock time, which is how the user remembers it. */
+    @TypeConverter
+    fun dateTimeToText(dateTime: LocalDateTime): String = dateTime.toString()
+
+    @TypeConverter
+    fun textToDateTime(text: String): LocalDateTime = LocalDateTime.parse(text)
+
+    @TypeConverter
+    fun listToJson(list: List<String>): String = Json.encodeToString(list)
+
+    @TypeConverter
+    fun jsonToList(json: String): List<String> = Json.decodeFromString(json)
+}
+
+/** When an entity changes, raise the version and add a migration: this is users' only copy. */
+@Database(
+    entities = [
+        ScanEntity::class,
+        ScanNutrientEntity::class,
+        ActivityEntity::class,
+        ProfileEntity::class,
+        ProfileLimitEntity::class
+    ],
+    version = 1
+)
+@TypeConverters(Converters::class)
+abstract class NutriDialDatabase : RoomDatabase() {
+    abstract fun scanDao(): ScanDao
+    abstract fun activityDao(): ActivityDao
+    abstract fun profileDao(): ProfileDao
+
+    companion object {
+        fun open(context: Context, name: String = "nutridial.db"): NutriDialDatabase =
+            Room.databaseBuilder(context, NutriDialDatabase::class.java, name).build()
+    }
+}

@@ -10,7 +10,7 @@ import com.example.nutridial.domain.model.NutrientUnit
 import com.example.nutridial.domain.model.UserNutritionLimit
 import com.example.nutridial.domain.model.UserProfile
 import com.example.nutridial.domain.repository.ProfileRepository
-import com.example.nutridial.domain.usecase.ParseGuidanceDate
+import com.example.nutridial.domain.usecase.ParsePastDate
 import com.example.nutridial.domain.usecase.ParseNutritionLimit
 import com.example.nutridial.domain.usecase.ParsedInput
 import com.example.nutridial.presentation.common.appContainer
@@ -35,7 +35,7 @@ data class ProfileUiState(
 class ProfileViewModel(
     private val repository: ProfileRepository,
     private val parseLimit: ParseNutritionLimit = ParseNutritionLimit(),
-    private val parseDate: ParseGuidanceDate = ParseGuidanceDate()
+    private val parseDate: ParsePastDate = ParsePastDate()
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(ProfileUiState())
     val uiState: StateFlow<ProfileUiState> = _uiState.asStateFlow()
@@ -100,7 +100,7 @@ class ProfileViewModel(
         name = name,
         limits = limits.associate { it.type to it.amount.toInt().toString() },
         guidanceDate = limits.firstOrNull()?.effectiveDate
-            ?.format(ParseGuidanceDate.FORMAT).orEmpty(),
+            ?.format(ParsePastDate.FORMAT).orEmpty(),
         sourceNote = limits.firstOrNull()?.sourceNote.orEmpty()
     )
 

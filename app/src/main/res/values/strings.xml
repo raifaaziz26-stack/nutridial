@@ -10,7 +10,6 @@
     <string name="loading">Memuat</string>
     <string name="error_loading">Data gagal dimuat. Tutup lalu buka kembali halaman ini.</string>
     <string name="data_unavailable">Data tidak tersedia</string>
-    <string name="sample_data_notice">Data contoh. Produk, angka, dan batas di bawah ini hanya simulasi, bukan data Anda atau rekomendasi klinis.</string>
     <string name="disclaimer">NutriDial adalah alat bantu informasi, bukan alat diagnosis dan bukan pengganti dokter atau ahli gizi. Ikuti arahan tenaga kesehatan yang menangani Anda.</string>
 
     <string name="nutrient_potassium">Kalium</string>
@@ -57,11 +56,27 @@
     <string name="history_tab_activities">Aktivitas</string>
     <string name="history_scans_empty">Belum ada riwayat pemindaian.</string>
     <string name="history_activities_empty">Belum ada catatan aktivitas.</string>
+    <string name="activity_add">Catat aktivitas</string>
+    <string name="activity_help">Catat aktivitas yang sudah Anda lakukan. Ikuti arahan tenaga kesehatan untuk jenis dan lamanya.</string>
+    <string name="activity_type_label">Jenis aktivitas (misalnya jalan kaki)</string>
+    <string name="activity_type_error">Isi jenis aktivitas.</string>
+    <string name="activity_duration_label">Durasi (menit)</string>
+    <string name="activity_duration_error">Isi angka bulat dari 1 sampai 1440.</string>
+    <string name="activity_steps_label">Jumlah langkah (opsional)</string>
+    <string name="activity_steps_error">Isi angka bulat dari 0 sampai 200000, tanpa titik atau koma, atau kosongkan.</string>
+    <string name="activity_date_label">Tanggal (HH/BB/TTTT)</string>
+    <string name="activity_notes_label">Catatan (opsional)</string>
+    <string name="activity_summary_title">Ringkasan</string>
+    <string name="activity_summary_today">Hari ini</string>
+    <string name="activity_summary_week">7 hari terakhir</string>
+    <string name="activity_total_minutes">%1$s menit</string>
+    <string name="activity_total_minutes_steps">%1$s menit, %2$s langkah</string>
     <string name="activity_duration">Durasi: %1$d menit</string>
     <string name="activity_steps">Langkah: %1$s</string>
     <string name="activity_steps_missing">Langkah: tidak dicatat</string>
 
     <string name="result_title">Hasil produk</string>
+    <string name="result_snapshot_note">Dipindai %1$s. Perbandingan di bawah ini memakai batas yang berlaku saat itu.</string>
     <string name="result_not_found">Hasil pemindaian ini tidak ditemukan.</string>
     <string name="product_name_unavailable">Nama produk tidak tersedia</string>
     <string name="result_brand">Merek</string>
@@ -96,8 +111,8 @@
     <string name="profile_date">Tanggal arahan (HH/BB/TTTT)</string>
     <string name="profile_date_error">Isi tanggal yang benar dan tidak di masa depan. Contoh: 31/12/2026</string>
     <string name="profile_source_note">Sumber arahan (misalnya nama dokter)</string>
-    <string name="profile_temporary_notice">Versi pengembangan: isian hilang saat aplikasi ditutup. Batas ini dipakai untuk produk yang Anda pindai, bukan untuk data contoh.</string>
+    <string name="profile_storage_notice">Semua data hanya disimpan di perangkat ini, tanpa cadangan. Data hilang jika aplikasi dihapus atau ponsel diganti.</string>
     <string name="profile_save">Simpan</string>
-    <string name="profile_saved">Tersimpan sementara.</string>
+    <string name="profile_saved">Tersimpan.</string>
     <string name="profile_not_saved">Belum tersimpan. Periksa isian yang ditandai.</string>
 </resources>

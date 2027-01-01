@@ -12,10 +12,7 @@ import com.example.nutridial.domain.model.UserNutritionLimit
 import java.time.LocalDate
 import java.time.LocalDateTime
 
-/**
- * MOCK DATA for UI development. Products, amounts and limits are invented simulations, not
- * clinical recommendations. Statuses are fixed here and a test checks them against the rules.
- */
+/** Invented products, amounts and limits for tests. Not clinical values. */
 internal object MockData {
     private const val SOURCE = "Data contoh"
 
@@ -38,7 +35,7 @@ internal object MockData {
             productName = "Mi Instan Contoh",
             brand = "Merek Contoh",
             servingSize = "75 g",
-            ingredientsText = "Tepung terigu, minyak nabati, garam, disodium phosphate.",
+            ingredientsTexts = listOf("Tepung terigu, minyak nabati, garam, disodium phosphate."),
             phosphateKeywords = listOf("disodium phosphate"),
             source = SOURCE,
             scannedAt = LocalDateTime.of(2027, 1, 1, 12, 30),
@@ -67,7 +64,7 @@ internal object MockData {
             productName = "Biskuit Contoh",
             brand = null,
             servingSize = "30 g",
-            ingredientsText = "Tepung terigu, gula, minyak nabati, garam.",
+            ingredientsTexts = listOf("Tepung terigu, gula, minyak nabati, garam."),
             phosphateKeywords = emptyList(),
             source = SOURCE,
             scannedAt = LocalDateTime.of(2026, 12, 31, 9, 15),
@@ -95,7 +92,7 @@ internal object MockData {
             productName = null,
             brand = null,
             servingSize = null,
-            ingredientsText = null,
+            ingredientsTexts = emptyList(),
             phosphateKeywords = emptyList(),
             source = SOURCE,
             scannedAt = LocalDateTime.of(2026, 12, 30, 16, 5),

@@ -9,11 +9,15 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -28,6 +32,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.nutridial.R
@@ -83,14 +88,6 @@ private fun Banner(@DrawableRes iconRes: Int, text: String, container: Color, co
         }
     }
 }
-
-@Composable
-fun SampleDataBanner() = Banner(
-    iconRes = R.drawable.ic_info,
-    text = stringResource(R.string.sample_data_notice),
-    container = MaterialTheme.colorScheme.tertiaryContainer,
-    content = MaterialTheme.colorScheme.onTertiaryContainer
-)
 
 @Composable
 fun Disclaimer() {
@@ -193,6 +190,36 @@ fun ActivityCard(record: ActivityRecord, modifier: Modifier = Modifier) {
                     ?: stringResource(R.string.activity_steps_missing),
                 style = MaterialTheme.typography.bodyLarge
             )
+            record.notes?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
         }
     }
+}
+
+@Composable
+fun AddActivityButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    OutlinedButton(onClick, modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+        Text(stringResource(R.string.activity_add))
+    }
+}
+
+@Composable
+fun FormField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    enabled: Boolean = true,
+    error: String? = null,
+    keyboardType: KeyboardType = KeyboardType.Text
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = { Text(label) },
+        enabled = enabled,
+        isError = error != null,
+        supportingText = error?.let { { Text(it) } },
+        keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth()
+    )
 }

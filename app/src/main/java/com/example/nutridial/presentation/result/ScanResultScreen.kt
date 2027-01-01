@@ -12,13 +12,12 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.nutridial.R
-import com.example.nutridial.domain.model.ScanHistory
+import com.example.nutridial.presentation.common.DateTimeFormat
 import com.example.nutridial.presentation.common.DetailHeader
 import com.example.nutridial.presentation.common.Disclaimer
+import com.example.nutridial.presentation.common.Ingredients
 import com.example.nutridial.presentation.common.NutrientCard
-import com.example.nutridial.presentation.common.PhosphateNote
 import com.example.nutridial.presentation.common.ProductSummary
-import com.example.nutridial.presentation.common.SampleDataBanner
 import com.example.nutridial.presentation.common.ScrollingScreen
 import com.example.nutridial.presentation.common.SectionTitle
 import com.example.nutridial.presentation.common.StateContent
@@ -34,7 +33,6 @@ fun ScanResultScreen(
         DetailHeader(R.string.result_title, onBackClick)
         StateContent(state, R.string.result_not_found) { scan ->
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                SampleDataBanner()
                 ProductSummary(
                     name = scan.productName,
                     brand = scan.brand,
@@ -42,21 +40,18 @@ fun ScanResultScreen(
                     barcode = scan.barcode,
                     source = scan.source
                 )
+                Text(
+                    stringResource(
+                        R.string.result_snapshot_note,
+                        DateTimeFormat.format(scan.scannedAt)
+                    ),
+                    style = MaterialTheme.typography.bodyMedium
+                )
                 SectionTitle(R.string.result_analysis_title)
                 scan.analyses.forEach { NutrientCard(it) }
-                SectionTitle(R.string.result_ingredients_title)
-                Ingredients(scan)
+                Ingredients(scan.ingredientsTexts, scan.phosphateKeywords)
                 Disclaimer()
             }
         }
     }
-}
-
-@Composable
-private fun Ingredients(scan: ScanHistory) {
-    Text(
-        scan.ingredientsText ?: stringResource(R.string.data_unavailable),
-        style = MaterialTheme.typography.bodyLarge
-    )
-    if (scan.ingredientsText != null) PhosphateNote(scan.phosphateKeywords)
 }

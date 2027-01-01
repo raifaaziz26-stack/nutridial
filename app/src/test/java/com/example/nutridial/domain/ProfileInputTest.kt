@@ -1,6 +1,6 @@
 package com.example.nutridial.domain
 
-import com.example.nutridial.domain.usecase.ParseGuidanceDate
+import com.example.nutridial.domain.usecase.ParsePastDate
 import com.example.nutridial.domain.usecase.ParseNutritionLimit
 import com.example.nutridial.domain.usecase.ParsedInput
 import java.time.LocalDate
@@ -9,7 +9,7 @@ import org.junit.Test
 
 class ProfileInputTest {
     private val parseLimit = ParseNutritionLimit()
-    private val parseDate = ParseGuidanceDate { LocalDate.of(2027, 1, 1) }
+    private val parseDate = ParsePastDate { LocalDate.of(2027, 1, 1) }
 
     @Test
     fun blankInputIsEmptyNotZero() {

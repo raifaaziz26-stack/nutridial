@@ -6,19 +6,26 @@ import com.example.nutridial.domain.model.UserProfile
 import com.example.nutridial.domain.repository.ActivityRepository
 import com.example.nutridial.domain.repository.ProfileRepository
 import com.example.nutridial.domain.repository.ScanHistoryRepository
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.flowOf
 
-class MockScanHistoryRepository : ScanHistoryRepository {
-    override val history: Flow<List<ScanHistory>> = flowOf(MockData.scans)
+class MockScanHistoryRepository(scans: List<ScanHistory> = MockData.scans) : ScanHistoryRepository {
+    override val history = MutableStateFlow(scans)
+
+    override suspend fun save(scan: ScanHistory) {
+        history.value = listOf(scan) + history.value
+    }
 }
 
-class MockActivityRepository : ActivityRepository {
-    override val records: Flow<List<ActivityRecord>> = flowOf(MockData.activities)
+class MockActivityRepository(
+    activities: List<ActivityRecord> = MockData.activities
+) : ActivityRepository {
+    override val records = MutableStateFlow(activities)
+
+    override suspend fun save(record: ActivityRecord) {
+        records.value = listOf(record) + records.value
+    }
 }
 
-/** Keeps the profile in memory only; it is lost when the app process ends. */
 class InMemoryProfileRepository : ProfileRepository {
     override val profile = MutableStateFlow(UserProfile())
 

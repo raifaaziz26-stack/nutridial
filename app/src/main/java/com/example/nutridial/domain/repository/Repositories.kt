@@ -13,11 +13,13 @@ interface ProductRepository {
 interface ScanHistoryRepository {
     /** Newest first. */
     val history: Flow<List<ScanHistory>>
+    suspend fun save(scan: ScanHistory)
 }
 
 interface ActivityRepository {
     /** Newest first. */
     val records: Flow<List<ActivityRecord>>
+    suspend fun save(record: ActivityRecord)
 }
 
 interface ProfileRepository {

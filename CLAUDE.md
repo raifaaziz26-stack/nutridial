@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 NutriDial is a native Android app (Kotlin, Jetpack Compose) that helps chronic kidney disease (CKD) patients look up packaged food by barcode, compare potassium/phosphorus/sodium against limits they enter themselves, and log physical activity. The UI language is Bahasa Indonesia.
 
-**Current state:** Phases 1 to 4 are done: four tabs (Beranda, Pindai, Riwayat, Profil), camera barcode scanning, and a product screen that compares live Open Food Facts data with the limits in Profil and flags possible phosphate additives. Beranda, Riwayat and the scan result detail screen still run on labeled mock data. Not built yet: saving scans, activity entry and persistent storage (Phase 5; the profile is kept in memory only). The specs in `docs/` (in Indonesian) are the source of truth; `docs/README.md` gives the reading order and `docs/Development-Roadmap.md` the phases.
+**Current state:** Phases 1 to 5 are done: four tabs (Beranda, Pindai, Riwayat, Profil), camera barcode scanning, a product screen that compares live Open Food Facts data with the limits in Profil and flags possible phosphate additives, and a Room database that keeps the profile, scans and activities. Next is Phase 6 (hardening and expert review). The specs in `docs/` (in Indonesian) are the source of truth; `docs/README.md` gives the reading order and `docs/Development-Roadmap.md` the phases.
 
 ## Commands
 
@@ -44,10 +44,9 @@ Three layers, Presentation → Domain ← Data (`docs/System-Architecture.md`). 
 
 How the code wires this up:
 
-- `AppContainer` (in `NutriDialApplication.kt`) is the only place that chooses repository implementations. Replace the `data/mock` classes there.
+- `AppContainer` (in `NutriDialApplication.kt`) is the only place that chooses repository implementations. The mock repositories live in `app/src/test` and are for unit tests only.
 - Each ViewModel has a companion `Factory` that reads from `appContainer`. Repository flows become `UiState` through `stateIn(viewModel)`, which also maps failures to `UiState.Error`; `StateContent` renders the states.
 - Tabs are defined in `TopLevelDestination`; the bottom bar is hidden on any route not listed there.
-- `SampleDataBanner` must stay on every screen that shows mock data, and go once the data is real.
 - Limits are entered as whole milligrams only, because "1.500" is ambiguous in Indonesian.
 - No Figma design exists; the owner approved Material 3 with a fixed teal palette (no dynamic color).
 
@@ -57,6 +56,13 @@ Open Food Facts specifics (`data/remote`):
 - The mapper converts to mg, prefers per-serving values, and returns a null amount for unknown units or bounds such as `<`.
 - Requests must send an identifying User-Agent with a contact (currently the GitHub repo URL). Product reads are limited to 15 per minute per IP.
 - kotlinx-serialization stays at 1.9.0 until Kotlin is upgraded; 1.10.0 and later need Kotlin 2.3. OkHttp stays on the 4.12 line that Retrofit 3.0.0 is built against.
+
+Local storage (`data/local`):
+
+- This is the user's only copy: `allowBackup` is off and the backup rules exclude everything, by owner decision. When an entity changes, raise the database version and add a migration; never use a destructive one. Schemas are exported to `app/schemas` and committed.
+- A scan is stored as a snapshot with the limits that applied then, so changing the limits later does not change history. `ProductViewModel` saves it once per successful lookup.
+- KSP must be 2.3 or later: 2.2.10-2.0.2 fails with AGP's built-in Kotlin. Room stays on 2.8 while Room 3 is not stable.
+- UI tests must use an in-memory or separately named database, not the app's own.
 
 Analysis (`domain/usecase`):
 
@@ -79,8 +85,8 @@ These are product and safety requirements, not preferences:
 
 ## Working agreement (from `docs/AI-Agent-Instructions.md`)
 
-- Items marked **TBD** in the docs are the owner's decisions; ask rather than pick. Still open: local database (Room is proposed, not final) and the phosphate keyword list, which needs expert review. Do not add Firebase, Supabase, or another backend without approval.
-- Owner decisions from 2027-01-01, which override the TBDs in the docs: minSdk 26 and targetSdk 37; the first version supports per-serving limits only; data stays local with no login; manual constructor injection, no DI library; bundled ML Kit for scanning; Kotlin Serialization for JSON.
+- Items marked **TBD** in the docs are the owner's decisions; ask rather than pick. Still open: the phosphate keyword list, which needs expert review. Do not add Firebase, Supabase, or another backend without approval.
+- Owner decisions from 2027-01-01, which override the TBDs in the docs: minSdk 26 and targetSdk 37; the first version supports per-serving limits only; data stays local with no login, in Room, with backup off; manual constructor injection, no DI library; bundled ML Kit for scanning; Kotlin Serialization for JSON.
 - Before coding: state the roadmap phase, the files to be created or changed, and assumptions/unknowns. Wait for approval if an undecided architecture or product choice is involved.
 - After coding: summarize the changes, and report the build/test commands actually run with their real results, plus tests not run.
 - Label uncertain claims as CONFIRMED, INFERRED, UNKNOWN, or REQUIRES VERIFICATION. Check official documentation for dependency versions and the Open Food Facts API schema.
